@@ -64,7 +64,7 @@ abstract class Bootstrap {
 
         $controller = new $class;
 
-        if (!$this->hasAccess($route, $controller)) {
+        if (!$this->hasAccess($route)) {
             $this->renderAcessoNegado('Acesso negado.');
             return;
         }
@@ -121,18 +121,48 @@ abstract class Bootstrap {
 		$route = ltrim($route, "/");
 	}
 
+    /**
+     * Rotas acessíveis sem login.
+     */
+    private const ROTAS_PUBLICAS = [
+        '/',
+        '/login',
+        '/logout',
+        '/primeiro-acesso',
+        '/cad-primeiro-acesso',
+        '/solicitar-acesso-index',
+        '/cad-solicitar-acesso',
+    ];
+
     private function validarLogado()
     {
-        if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/primeiro-acesso' && 
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/cad-primeiro-acesso' && 
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/solicitar-acesso-index' && 
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/cad-solicitar-acesso' && 
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/logout' && 
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/' && 
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) != '/login' && 
-            (empty($_SESSION) || !isset($_SESSION['logado']) || !$_SESSION['logado'])) {
-                header ('location: logout?erro=true');
+        $path = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+        // Normaliza barra final ("/home/" => "/home"), mantendo a raiz "/".
+        if ($path !== '/') {
+            $path = rtrim($path, '/');
         }
+
+        if (in_array($path, self::ROTAS_PUBLICAS, true)) {
+            return;
+        }
+
+        if (!empty($_SESSION['logado']) && $_SESSION['logado'] === true) {
+            return;
+        }
+
+        if (Controller::isAjaxRequest()) {
+            http_response_code(401);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'result'   => false,
+                'mensagem' => 'Sessão expirada. Faça login novamente.'
+            ]);
+            exit;
+        }
+
+        header('Location: /logout?erro=true');
+        exit;
     }
 
     private function validarExisteFamilia()

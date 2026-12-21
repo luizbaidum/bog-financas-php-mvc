@@ -1,6 +1,19 @@
 const url_atual = window.location.href;
 const pagina_atual = window.location.pathname;
 
+/**
+ * Sessão expirada/sem login: o servidor responde 401 nas requisições AJAX.
+ * Retorna true quando tratou a resposta (redirecionando para o login).
+ */
+function tratarNaoAutorizado(response) {
+    if (response.status === 401) {
+        window.location.href = '/logout?erro=true';
+        return true;
+    }
+
+    return false;
+}
+
 function requireAjaxOperation(user_options) {
     let default_options = {
         action: null,
@@ -21,6 +34,15 @@ function requireAjaxOperation(user_options) {
         headers: {'X-Requested-With': 'XMLHttpRequest'}
     })
     .then(response => {
+        if (tratarNaoAutorizado(response)) {
+            return;
+        }
+
+        if (!response.ok) {
+            stopLoading();
+            return;
+        }
+
         if (response.ok) {
             response.text()
             .then((text) => {
@@ -77,6 +99,10 @@ function requireAjaxRender(user_options) {
         headers: {'X-Requested-With': 'XMLHttpRequest'}
     })
     .then(response => {
+        if (tratarNaoAutorizado(response)) {
+            return;
+        }
+
         if (response.ok) {
             response.text()
             .then(text => {
