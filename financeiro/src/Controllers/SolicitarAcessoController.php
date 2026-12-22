@@ -3,12 +3,43 @@ namespace src\Controllers;
 
 use Exception;
 use MF\Controller\Controller;
+use MF\Security\Password;
 use src\Models\SolicitarAcesso\SolicitarAcessoEntity;
 use src\Models\SolicitarAcesso\SolicitarAcessoDAO;
 use src\Models\Usuarios\UsuariosDAO;
 use src\Services\AcessoService;
 
 class SolicitarAcessoController extends Controller {
+    /**
+     * Alfabeto sem caracteres ambíguos (sem 0/O, 1/I/L) para o código ser fácil de anotar e digitar.
+     */
+    private const ALFABETO_CODIGO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+    /**
+     * Código de acesso imprevisível no formato XXXX-XXXX-XXXX
+     * (12 caracteres de um alfabeto de 31 ≈ 59 bits de aleatoriedade, gerados com random_int).
+     */
+    private function gerarCodigoAcesso(SolicitarAcessoDAO $model): string
+    {
+        $max = strlen(self::ALFABETO_CODIGO) - 1;
+
+        for ($tentativa = 0; $tentativa < 5; $tentativa++) {
+            $codigo = '';
+
+            for ($i = 0; $i < 12; $i++) {
+                $codigo .= self::ALFABETO_CODIGO[random_int(0, $max)];
+            }
+
+            $codigo = implode('-', str_split($codigo, 4));
+
+            if (empty($model->consultarSolicitarAcessoPorHash($codigo))) {
+                return $codigo;
+            }
+        }
+
+        throw new Exception('Não foi possível gerar o código de acesso. Tente novamente.');
+    }
+
     public function solicitarPrimeiroAcesso()
     {
         $obj_solicitar_acesso = new SolicitarAcessoEntity();
@@ -19,7 +50,7 @@ class SolicitarAcessoController extends Controller {
         $obj_solicitar_acesso->login = $_POST['login'];
 
         $senha_post = $_POST['senha'];
-        $obj_solicitar_acesso->senha = md5($senha_post);
+        $obj_solicitar_acesso->senha = Password::hash((string) $senha_post);
 
         $ret_validacao = (new AcessoService())->validacoesPreInsercao(
             (new UsuariosDAO()), $obj_solicitar_acesso, null
@@ -35,14 +66,13 @@ class SolicitarAcessoController extends Controller {
             exit;
         }
 
-        $hr_time = hrtime();
         $data_hora_atual = date('Y-m-d H:i:s');
 
-        $hash = $hr_time[1];
-        $obj_solicitar_acesso->hash = $hash;
         $obj_solicitar_acesso->dataHoraSolicitacao = $data_hora_atual;
 
         try {
+            $obj_solicitar_acesso->hash = $this->gerarCodigoAcesso($model_solicitar_acesso);
+
             $ret = $model_solicitar_acesso->cadastrar($obj_solicitar_acesso, $obj_solicitar_acesso);
 
             $novo_id = $ret['result'];

@@ -3,6 +3,7 @@ namespace src\Controllers;
 
 use Exception;
 use MF\Controller\Controller;
+use MF\Security\Password;
 use src\Models\Familia\FamiliaDAO;
 use src\Models\Familia\FamiliaEntity;
 use src\Models\Usuarios\UsuariosDAO;
@@ -102,8 +103,9 @@ class FamiliaUsuariosController extends Controller {
 
         $obj_usuario->nome = $_POST['nome'];
         $obj_usuario->login = $_POST['login'];
-        $obj_usuario->senha = md5($_POST['senha']);
-        $senha_confirmar = md5($_POST['confirmaSenha']);
+        // Texto puro só durante as validações; o hash é gerado logo antes de gravar.
+        $obj_usuario->senha = (string) $_POST['senha'];
+        $senha_confirmar = (string) $_POST['confirmaSenha'];
 
         $ret_validacao = $service_acesso->validacoesPreInsercao($model_usuario, $obj_usuario, $senha_confirmar);
 
@@ -116,6 +118,8 @@ class FamiliaUsuariosController extends Controller {
             echo json_encode($array_retorno);
             exit;
         }
+
+        $obj_usuario->senha = Password::hash($obj_usuario->senha);
 
         $model_usuario->iniciarTransacao();
 
@@ -223,8 +227,9 @@ class FamiliaUsuariosController extends Controller {
 
             $senha_confirmar = null;
             if ($_POST['senha'] != '') {
-                $obj_usuario->senha = md5($_POST['senha']);
-                $senha_confirmar    = md5($_POST['confirmaSenha']);
+                // Texto puro só durante as validações; o hash é gerado logo antes de gravar.
+                $obj_usuario->senha = (string) $_POST['senha'];
+                $senha_confirmar    = (string) $_POST['confirmaSenha'];
             }
 
             $ret_validacao = $service_acesso->validacoesPreEdicao($model_usuario, $obj_usuario, $senha_confirmar);
@@ -237,6 +242,10 @@ class FamiliaUsuariosController extends Controller {
 
                 echo json_encode($array_retorno);
                 exit;
+            }
+
+            if (isset($obj_usuario->senha)) {
+                $obj_usuario->senha = Password::hash($obj_usuario->senha);
             }
 
             $model_usuario->iniciarTransacao();

@@ -2,6 +2,7 @@
 
 namespace src\Services;
 
+use MF\Security\Password;
 use src\Models\SolicitarAcesso\SolicitarAcessoDAO;
 
 class AcessoService {
@@ -57,11 +58,18 @@ class AcessoService {
 
         $ret = $model_primeiro_acesso->consultarSolicitarAcessoPorHash($obj_usuario->hash);
 
+        if (empty($ret)) {
+            return ['result' => false, 'mensagem' => 'Hash de acesso inválido. Por favor, verificar o código informado.'];
+        }
+
         $nome = strtolower($ret[0]['nome']);
         $login = strtolower($ret[0]['login']);
-        $senha = $ret[0]['senha'];
 
-        if ($nome != strtolower($obj_usuario->nome) || $login != strtolower($obj_usuario->login) || $senha != $obj_usuario->senha) {
+        // $obj_usuario->senha aqui é a senha digitada (texto puro); a da solicitação está com hash.
+        if ($nome != strtolower($obj_usuario->nome)
+            || $login != strtolower($obj_usuario->login)
+            || ! Password::verify($obj_usuario->senha, $ret[0]['senha'])
+        ) {
             $status   = false;
             $mensagem = 'Hash de acesso inválido. Por favor, verificar o código informado.';
         }

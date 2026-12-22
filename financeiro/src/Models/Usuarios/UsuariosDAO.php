@@ -3,21 +3,42 @@
 namespace src\Models\Usuarios;
 
 use MF\Model\Model;
+use MF\Security\Password;
 
 class UsuariosDAO extends Model {
 
     public function idUsuarioPorLoginSenha($params)
     {
-        $obj = new UsuariosEntity($params);
+        $login = (string) ($params['login'] ?? '');
+        $senha = (string) ($params['senha'] ?? '');
 
-        $query_params = array();
+        $query = 'SELECT usuarios.idUsuario, usuarios.idFamilia, usuarios.nivel, usuarios.senha FROM usuarios WHERE usuarios.login = ?';
 
-        $query = 'SELECT usuarios.idUsuario, usuarios.idFamilia, usuarios.nivel FROM usuarios WHERE usuarios.login = ? AND usuarios.senha = ?';
+		$candidatos = $this->sql_actions->executarQuery($query, [$login], false) ?: [];
 
-        $query_params[] = $obj->login;
-        $query_params[] = md5($obj->senha);
+        if (empty($candidatos)) {
+            Password::verificacaoFalsa($senha);
+            return false;
+        }
 
-		$dados = $this->sql_actions->executarQuery($query, $query_params, false);
+        $dados = [];
+        foreach ($candidatos as $usuario) {
+            if (! Password::verify($senha, $usuario['senha'])) {
+                continue;
+            }
+
+            // Senha antiga (MD5) ou hash desatualizado: regrava com hash moderno.
+            if (Password::precisaRehash($usuario['senha'])) {
+                $this->sql_actions->executarQuery(
+                    'UPDATE usuarios SET senha = ? WHERE idUsuario = ?',
+                    [Password::hash($senha), $usuario['idUsuario']],
+                    false
+                );
+            }
+
+            unset($usuario['senha']);
+            $dados[] = $usuario;
+        }
 
         if (count($dados) > 0) {
             return $dados;
