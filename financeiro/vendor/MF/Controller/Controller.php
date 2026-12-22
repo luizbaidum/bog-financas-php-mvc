@@ -89,6 +89,47 @@ class Controller {
 		require_once (Diretorio::getDiretorio() . '/Views/Principais/null_page.phtml');
 	}
 
+    /**
+     * ID vindo do request: só inteiros positivos. Qualquer outra coisa vira 0 (inválido).
+     */
+    protected function paramId($valor): int
+    {
+        $valor = trim((string) (is_scalar($valor) ? $valor : ''));
+
+        return ctype_digit($valor) ? (int) $valor : 0;
+    }
+
+    /**
+     * Lista de IDs vinda do request (ex.: $_POST['itens']): só inteiros positivos, sem repetição.
+     */
+    protected function paramIds($lista): array
+    {
+        $ids = array_map(fn($v) => $this->paramId($v), (array) $lista);
+
+        return array_values(array_unique(array_filter($ids, fn($id) => $id > 0)));
+    }
+
+    /**
+     * Valor vindo do request que só pode assumir valores conhecidos (ex.: status '0'/'1').
+     * Devolve null se não for um deles.
+     */
+    protected function paramEnum($valor, array $permitidos): ?string
+    {
+        $valor = is_scalar($valor) ? (string) $valor : '';
+
+        return in_array($valor, $permitidos, true) ? $valor : null;
+    }
+
+    /**
+     * Responde JSON no formato usado pelo front ({result, mensagem}) e encerra.
+     */
+    protected function responderJson(bool $result, string $mensagem, array $extra = []): never
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['result' => $result, 'mensagem' => $mensagem] + $extra);
+        exit;
+    }
+
 	protected function isSetPost()
 	{
 		if (isset($_POST) && !empty($_POST))

@@ -273,7 +273,7 @@ class MovimentosController extends Controller {
             $model_movimentos->iniciarTransacao();
 
             try {
-                foreach ($_POST['itens'] as $id) {
+                foreach ($this->paramIds($_POST['itens'] ?? []) as $id) {
                     $rendimentos = $model_rendimentos->selectAll(new RendimentosEntity, [['idMovimento', '=', $id]], [], []);
 
                     if (! empty($rendimentos)) {
@@ -463,9 +463,16 @@ class MovimentosController extends Controller {
 
     public function exibirDetalhes()
     {
-        $id_movimento = $_GET['idMovimento'];
+        $id_movimento = $this->paramId($_GET['idMovimento'] ?? '');
 
-        $this->view->data['detalhes'] = (new MovimentosDAO())->detalharMovimento($id_movimento)[0];
+        // detalharMovimento já filtra pela família da sessão: ID de outra família volta vazio.
+        $detalhes = $id_movimento > 0 ? (new MovimentosDAO())->detalharMovimento($id_movimento) : [];
+
+        if (empty($detalhes)) {
+            $this->renderInModal(titulo: 'Detalhes mov.', conteudo: 'detalhes_nao_encontrado');
+        }
+
+        $this->view->data['detalhes'] = $detalhes[0];
 
         $this->renderInModal(titulo: 'Detalhes mov. ' . $id_movimento, conteudo: 'detalhes');
     }

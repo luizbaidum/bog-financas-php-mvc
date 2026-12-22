@@ -7,10 +7,14 @@ use MF\Model\Model;
 class OrcamentoDAO extends Model {
     public function buscarMediasDespesas($year, $month)
     {
-        $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y') = '$year'";
+        $ano = $this->normalizarAno($year) ?? '';
+
+        $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y') = ?";
+        $params = [$ano];
         $media = "(SUM(movimentos.valor) / MONTH(NOW())) AS valorOrcamento";
         if (!is_null($month) && $month != '') {
-            $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y-%m') = '$year-$month'";
+            $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y-%m') = ?";
+            $params = [$ano . '-' . ($this->normalizarMes($month) ?? 'invalido')];
             $media = "SUM(movimentos.valor) AS valorOrcamento";
         }
 
@@ -26,21 +30,20 @@ class OrcamentoDAO extends Model {
                     WHERE $where
                     GROUP BY movimentos.idProprietario, movimentos.idCategoria";
 
-        $result = $this->sql_actions->executarQuery($query);
+        $result = $this->sql_actions->executarQuery($query, $params);
 
         return $result;
     }
 
     public function orcamentosPorProprietario($year = '', $month = '')
     {
-        $where = 'WHERE (MONTH(orcamentos.dataOrcamento) = MONTH(CURRENT_DATE()))';
-        if ($month != '') {
-            if ($month == 'Todos') {
-                $where = 'WHERE orcamentos.dataOrcamento IS NOT NULL';
-            } else {
-                $where = "WHERE DATE_FORMAT(orcamentos.dataOrcamento, '%Y%m') = '$year$month'";
-            }
-        }
+        $params = [];
+
+        $where = 'WHERE ' . $this->condicaoAnoMes(
+            'orcamentos.dataOrcamento', $year, $month, $params,
+            '(MONTH(orcamentos.dataOrcamento) = MONTH(CURRENT_DATE()))',
+            'orcamentos.dataOrcamento IS NOT NULL'
+        );
 
         $query = "SELECT SUM(orcamentos.valor) AS totalOrcado, 
                             orcamentos.idProprietario,
@@ -57,7 +60,7 @@ class OrcamentoDAO extends Model {
                     GROUP BY orcamentos.idProprietario, orcamentos.idCategoria
                     ORDER BY totalOrcado DESC";
 
-        $result = $this->sql_actions->executarQuery($query);
+        $result = $this->sql_actions->executarQuery($query, $params);
 
         $ret = [];
         foreach ($result as $val) {

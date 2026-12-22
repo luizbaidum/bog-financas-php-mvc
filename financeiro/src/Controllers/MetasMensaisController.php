@@ -174,7 +174,7 @@ class MetasMensaisController extends Controller {
             $model_metas_mensais->iniciarTransacao();
 
             try {
-                foreach ($_POST['itens'] as $id) {
+                foreach ($this->paramIds($_POST['itens'] ?? []) as $id) {
                     $ret = $model_metas_mensais->delete(new MetasMensaisEntity(), 'idMetaMensal', $id);
 
                     if ($ret != false) {

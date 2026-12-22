@@ -8,16 +8,17 @@ use MF\Model\Model;
 class MovimentosDAO extends Model {
     public function indexTable($pesquisa, $year = '', $month = '')
     {
-        $where = 'WHERE (DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))';
+        $params = [];
 
-        if ($month != '' && $month == 'Todos') {
-            $where = 'WHERE movimentos.dataMovimento IS NOT NULL';
-        } elseif ($month != '' && $month != 'Todos') {
-            $where = "WHERE DATE_FORMAT(movimentos.dataMovimento, '%Y%m') = '$year$month'";
-        }
+        $where = 'WHERE ' . $this->condicaoAnoMes(
+            'movimentos.dataMovimento', $year, $month, $params,
+            '(DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))',
+            'movimentos.dataMovimento IS NOT NULL'
+        );
 
         if ($pesquisa != '') {
-            $where .= ' AND (categorias.categoria LIKE "%' . $pesquisa . '%" OR movimentos.nomeMovimento LIKE "%' . $pesquisa . '%" OR proprietarios.proprietario = "' . $pesquisa . '" OR movimentos.idMovimento = "' . $pesquisa . '")';
+            $where .= ' AND (categorias.categoria LIKE ? OR movimentos.nomeMovimento LIKE ? OR proprietarios.proprietario = ? OR movimentos.idMovimento = ?)';
+            array_push($params, "%$pesquisa%", "%$pesquisa%", $pesquisa, $pesquisa);
         }
 
         $query = "SELECT movimentos.*, categorias.categoria, categorias.tipo, proprietarios.proprietario
@@ -26,7 +27,7 @@ class MovimentosDAO extends Model {
                   $where
                   ORDER BY dataMovimento DESC, valor DESC";
 
-		$result = $this->sql_actions->executarQuery($query);
+		$result = $this->sql_actions->executarQuery($query, $params);
 
         return $result;
     }
@@ -57,14 +58,18 @@ class MovimentosDAO extends Model {
 
     public function getResultado($year = '', $month = '')
     {
+        $params = [];
+
         $where = '(DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))';
         if (!empty($month)) {
-            $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y%m') = '$year$month'";
+            // Mantém o comportamento anterior: 'Todos' ou mês inválido não combinam com nenhum registro.
+            $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y%m') = ?";
+            $params[] = ($this->normalizarAno($year) ?? '') . ($this->normalizarMes($month) ?? 'invalido');
         }
 
         $query = "SELECT SUM(movimentos.valor) AS total, movimentos.idProprietario, categorias.tipo, proprietarios.proprietario FROM movimentos INNER JOIN categorias ON movimentos.idCategoria = categorias.idCategoria INNER JOIN proprietarios ON proprietarios.idProprietario = movimentos.idProprietario WHERE $where GROUP BY movimentos.idProprietario, categorias.idCategoria";
 
-        $result = $this->sql_actions->executarQuery($query);
+        $result = $this->sql_actions->executarQuery($query, $params);
 
         if (count($result) > 0) {
             return $result;
@@ -113,17 +118,17 @@ class MovimentosDAO extends Model {
 
     public function indexTableInvestimentos($pesquisa = '', $year = '', $month = '')
     {
-        $where = '(DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))';
+        $params = [];
 
-        if ($month != '' && $month == 'Todos') {
-            $where = 'movimentos.dataMovimento IS NOT NULL';
-        } elseif ($month != '' && $month != 'Todos') {
-            $where = "DATE_FORMAT(movimentos.dataMovimento, '%Y%m') = '$year$month'";
-        }
+        $where = $this->condicaoAnoMes(
+            'movimentos.dataMovimento', $year, $month, $params,
+            '(DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))',
+            'movimentos.dataMovimento IS NOT NULL'
+        );
 
         if ($pesquisa != '') {
-            //$where .= ' AND (categorias.categoria LIKE "%' . $pesquisa . '%" OR movimentos.nomeMovimento LIKE "%' . $pesquisa . '%" OR proprietarios.proprietario = "' . $pesquisa . '")';
-            $where .= ' AND (proprietarios.proprietario = "' . $pesquisa . '")';
+            $where .= ' AND (proprietarios.proprietario = ?)';
+            $params[] = $pesquisa;
         }
 
         $query = "SELECT movimentos.*, categorias.categoria, CONCAT(contas_investimentos.nomeBanco, ' - ', contas_investimentos.tituloInvest) AS invest
@@ -136,7 +141,7 @@ class MovimentosDAO extends Model {
                     AND $where
                 ORDER BY dataMovimento DESC";
 
-		$result = $this->sql_actions->executarQuery($query);
+		$result = $this->sql_actions->executarQuery($query, $params);
 
         return $result;
     }
@@ -185,23 +190,23 @@ class MovimentosDAO extends Model {
 
     public function gerarRelatorioIndicadoresMensal($id_familia, $year = '', $month = '')
     {
-        $where_realizado = ' (DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))';
-        if ($month != '') {
-            if ($month == 'Todos') {
-                $where_realizado = ' movimentos.dataMovimento IS NOT NULL';
-            } else {
-                $where_realizado = " DATE_FORMAT(movimentos.dataMovimento, '%Y%m') = '$year$month'";
-            }
-        }
+        // Esta consulta roda sem a segurança automática (subqueries), então a família é aplicada aqui.
+        $id_familia = (int) $id_familia;
 
-        $where_orcado = ' (MONTH(orcamentos.dataOrcamento) = MONTH(CURRENT_DATE()))';
-        if ($month != '') {
-            if ($month == 'Todos') {
-                $where_orcado = ' orcamentos.dataOrcamento IS NOT NULL';
-            } else {
-                $where_orcado = " DATE_FORMAT(orcamentos.dataOrcamento, '%Y%m') = '$year$month'";
-            }
-        }
+        // A ordem dos parâmetros segue a ordem dos "?" na query: realizado primeiro, depois orçado.
+        $params = [];
+
+        $where_realizado = ' ' . $this->condicaoAnoMes(
+            'movimentos.dataMovimento', $year, $month, $params,
+            '(DATE_FORMAT(movimentos.dataMovimento, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))',
+            'movimentos.dataMovimento IS NOT NULL'
+        );
+
+        $where_orcado = ' ' . $this->condicaoAnoMes(
+            'orcamentos.dataOrcamento', $year, $month, $params,
+            '(MONTH(orcamentos.dataOrcamento) = MONTH(CURRENT_DATE()))',
+            'orcamentos.dataOrcamento IS NOT NULL'
+        );
 
         $query  = "SELECT 
                     categorias.idCategoria,
@@ -224,7 +229,7 @@ class MovimentosDAO extends Model {
                     HAVING (totalRealizado <> 0 OR totalOrcado <> 0)
                     ORDER BY categorias.tipo DESC, totalRealizado DESC";
 
-        $result = $this->sql_actions->executarQuery($query, [], false);
+        $result = $this->sql_actions->executarQuery($query, $params, false);
 
         $ret = [];
         foreach ($result as $val) {
@@ -236,14 +241,20 @@ class MovimentosDAO extends Model {
 
     public function gerarRelatorioIndicadoresAnual($id_familia, $year = '')
     {
-        $where_realizado = ' (DATE_FORMAT(movimentos.dataMovimento, "%Y") = DATE_FORMAT(CURRENT_DATE(), "%Y"))';
-        if ($year != '') {
-            $where_realizado = " DATE_FORMAT(movimentos.dataMovimento, '%Y') = '$year'";
-        }
+        // Esta consulta roda sem a segurança automática (UNION), então a família é aplicada aqui.
+        $id_familia = (int) $id_familia;
+        $ano = $this->normalizarAno($year);
 
+        // A ordem dos parâmetros segue a ordem dos "?" na query: realizado primeiro, depois orçado.
+        $params = [];
+
+        $where_realizado = ' (DATE_FORMAT(movimentos.dataMovimento, "%Y") = DATE_FORMAT(CURRENT_DATE(), "%Y"))';
         $where_orcado = ' (YEAR(orcamentos.dataOrcamento) = YEAR(CURRENT_DATE()))';
-        if ($year != '') {
-            $where_orcado = " DATE_FORMAT(orcamentos.dataOrcamento, '%Y') = '$year'";
+
+        if ($ano !== null) {
+            $where_realizado = " DATE_FORMAT(movimentos.dataMovimento, '%Y') = ?";
+            $where_orcado = " DATE_FORMAT(orcamentos.dataOrcamento, '%Y') = ?";
+            $params = [$ano, $ano];
         }
 
         $query  = "SELECT SUM(movimentos.valor) AS total,
@@ -270,7 +281,7 @@ class MovimentosDAO extends Model {
                         WHERE orcamentos.idFamilia = $id_familia AND $where_orcado
                         GROUP BY orcamentos.idCategoria, MONTH(orcamentos.dataOrcamento)";
 
-        $result = $this->sql_actions->executarQuery($query, [], false);
+        $result = $this->sql_actions->executarQuery($query, $params, false);
 
         $realizado = [];
         $orcado = [];
@@ -483,8 +494,8 @@ class MovimentosDAO extends Model {
         $where = 'categorias.tipo = "D" AND movimentos.dataMovimento >= ? AND movimentos.dataMovimento <= ?';
         $params = [$post['dataInicio'], $post['dataFim']];
 
-        if (! empty($post['despesa']) && $post['despesa'][0] != '') {
-            $where .= ' AND movimentos.idCategoria IN (' . implode(',', $post['despesa']) . ')';
+        if (! empty($post['despesa']) && is_array($post['despesa']) && $post['despesa'][0] != '') {
+            $where .= ' AND movimentos.idCategoria IN (' . $this->placeholders($post['despesa'], $params) . ')';
         }
 
         if (! empty($post['regularidade'])) {

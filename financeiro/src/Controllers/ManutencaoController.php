@@ -165,7 +165,7 @@ class ManutencaoController extends Controller {
 
     public function exibirDetalhes()
     {
-        $id_manut = $_GET['idManut'];
+        $id_manut = $this->paramId($_GET['idManut'] ?? '');
 
         $this->view->data['detalhes'] = (new ManutencaoDAO())->detalharManutencao($id_manut);
 

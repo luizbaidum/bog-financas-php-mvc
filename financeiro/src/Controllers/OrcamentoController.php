@@ -50,7 +50,9 @@ class OrcamentoController extends Controller {
     {
         $model_orcamento = new OrcamentoDAO();
 
-        list($ano_origem, $mes_origem) = explode('-', $_POST['mesAnoOrigem']);
+        $partes = explode('-', (string) ($_POST['mesAnoOrigem'] ?? ''));
+        $ano_origem = $partes[0] ?? '';
+        $mes_origem = $partes[1] ?? '';
 
         $lista = $model_orcamento->buscarMediasDespesas($ano_origem, $mes_origem);
 
@@ -67,7 +69,7 @@ class OrcamentoController extends Controller {
             $model_orcamento->iniciarTransacao();
 
             try {
-                foreach ($_POST['itens'] as $id) {
+                foreach ($this->paramIds($_POST['itens'] ?? []) as $id) {
                     $ret = $model_orcamento->delete(new OrcamentoEntity, 'idOrcamento', $id);
 
                     if ($ret != false) {

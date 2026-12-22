@@ -501,8 +501,12 @@ class InvestimentosController extends Controller {
 
     public function editarStatus()
     {
-        $id_conta_invest = $_GET['id'];
-        $status = $_GET['status'];
+        $id_conta_invest = $this->paramId($_GET['id'] ?? '');
+        $status = $this->paramEnum($_GET['status'] ?? '', ['0', '1']);
+
+        if ($id_conta_invest <= 0 || $status === null) {
+            $this->responderJson(false, 'Parâmetros inválidos.');
+        }
 
         if (!empty($id_conta_invest) && $status != '') {
             $model_investimentos = new InvestimentosDAO();
@@ -542,8 +546,12 @@ class InvestimentosController extends Controller {
 
     public function editarStatusObjetivo()
     {
-        $id_obj = $_GET['id'];
-        $status = $_GET['status'];
+        $id_obj = $this->paramId($_GET['id'] ?? '');
+        $status = $this->paramEnum($_GET['status'] ?? '', ['T', 'F']);
+
+        if ($id_obj <= 0 || $status === null) {
+            $this->responderJson(false, 'Parâmetros inválidos.');
+        }
 
         if (!empty($id_obj) && $status != '') {
 
@@ -591,7 +599,7 @@ class InvestimentosController extends Controller {
             $model_objetivos->iniciarTransacao();
 
             try {
-                foreach ($_POST['itens'] as $id) {
+                foreach ($this->paramIds($_POST['itens'] ?? []) as $id) {
                     $ret = $model_objetivos->delete(new ObjetivosEntity, 'idObj', $id);
 
                     if ($ret != false) {
