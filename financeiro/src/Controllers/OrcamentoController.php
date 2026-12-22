@@ -50,7 +50,9 @@ class OrcamentoController extends Controller {
     {
         $model_orcamento = new OrcamentoDAO();
 
-        list($ano_origem, $mes_origem) = explode('-', $_POST['mesAnoOrigem']);
+        $partes = explode('-', (string) ($_POST['mesAnoOrigem'] ?? ''));
+        $ano_origem = $partes[0] ?? '';
+        $mes_origem = $partes[1] ?? '';
 
         $lista = $model_orcamento->buscarMediasDespesas($ano_origem, $mes_origem);
 

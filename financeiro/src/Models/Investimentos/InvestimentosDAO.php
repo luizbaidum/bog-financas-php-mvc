@@ -24,50 +24,59 @@ class InvestimentosDAO extends Model {
 
     public function consultarExtrato($filtro)
     {
-        $ano = $filtro['extratoAno'] ?? '';
-        $mes = $filtro['extratoMes'] ?? '';
+        $ano = $this->normalizarAno($filtro['extratoAno'] ?? '');
+        $mes = $this->normalizarMes($filtro['extratoMes'] ?? '');
         $invest = $filtro['extratoInvest'] ?? '';
         $acao = $filtro['acaoInvest'] ?? '';
         $proprietario = $filtro['idProprietario'] ?? '';
-        $desconsiderar = $filtro['desconsiderarInvest'] ?? [];
+        $desconsiderar = (array) ($filtro['desconsiderarInvest'] ?? []);
         $proprietarioMovimento = $filtro['idProprietarioMov'] ?? '';
 
-        if ($mes == '') {
-            if ($ano == date('Y') || $ano == '') {
+        $params = [];
+
+        if ($mes === null) {
+            // Sem mês: últimos ~90 dias até hoje (ou até o fim do ano escolhido).
+            if ($ano === null || $ano == date('Y')) {
                 $hoje = date('Y-m-d');
-                $data_create = date_create($hoje);
             } else {
                 $hoje = "$ano-12-31";
-                $data_create = date_create($hoje);
             }
 
+            $data_create = date_create($hoje);
             date_sub($data_create, date_interval_create_from_date_string('90 days'));
 
-            $where = "AND `rendimentos`.`dataRendimento` BETWEEN '" . date_format($data_create, 'Y-m-01') . "' AND '$hoje'";
-        } elseif ($mes == 'Todos') {
-            $where = "AND DATE_FORMAT(`rendimentos`.`dataRendimento`, '%Y') = '$ano'";
+            $where = ' AND `rendimentos`.`dataRendimento` BETWEEN ? AND ?';
+            array_push($params, date_format($data_create, 'Y-m-01'), $hoje);
+        } elseif ($mes === 'Todos') {
+            $where = " AND DATE_FORMAT(`rendimentos`.`dataRendimento`, '%Y') = ?";
+            $params[] = $ano ?? '';
         } else {
-            $where = "AND DATE_FORMAT(`rendimentos`.`dataRendimento`, '%Y%m') = '$ano$mes'";
+            $where = " AND DATE_FORMAT(`rendimentos`.`dataRendimento`, '%Y%m') = ?";
+            $params[] = ($ano ?? '') . $mes;
         }
 
         if ($invest != '') {
-            $where .= "AND `rendimentos`.`idContaInvest` = '$invest'";
+            $where .= ' AND `rendimentos`.`idContaInvest` = ?';
+            $params[] = $invest;
         }
 
         if ($acao != '') {
-            $where .= "AND `rendimentos`.`tipo` = '$acao'";
+            $where .= ' AND `rendimentos`.`tipo` = ?';
+            $params[] = $acao;
         }
 
         if ($proprietario != '') {
-            $where .= "AND `contas_investimentos`.`idProprietario` = '$proprietario'";
+            $where .= ' AND `contas_investimentos`.`idProprietario` = ?';
+            $params[] = $proprietario;
         }
 
         if ($proprietarioMovimento != '') {
-            $where .= "AND `movimentos`.`idProprietario` = '$proprietarioMovimento'";
+            $where .= ' AND `movimentos`.`idProprietario` = ?';
+            $params[] = $proprietarioMovimento;
         }
 
-        if (! empty($desconsiderar)) {
-            $where .= 'AND `rendimentos`.`idContaInvest` NOT IN (' . implode(',', $desconsiderar) . ')';
+        if (! empty(array_filter($desconsiderar, fn($v) => $v !== '' && $v !== null))) {
+            $where .= ' AND `rendimentos`.`idContaInvest` NOT IN (' . $this->placeholders($desconsiderar, $params) . ')';
         }
 
         $query = "SELECT `rendimentos`.*,
@@ -86,7 +95,7 @@ class InvestimentosDAO extends Model {
                 WHERE `rendimentos`.`idRendimento` > 0 $where
                 ORDER BY `rendimentos`.`dataRendimento` DESC";
 
-        $result = $this->sql_actions->executarQuery($query);
+        $result = $this->sql_actions->executarQuery($query, $params);
 
         if (count($result) > 0) {
             return $result;

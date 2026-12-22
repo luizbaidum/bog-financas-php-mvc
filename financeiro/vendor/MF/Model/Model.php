@@ -41,6 +41,79 @@ class Model {
     }
 
     /**
+     * Ano de filtro vindo do request: só 4 dígitos. Qualquer outra coisa vira null ("não informado").
+     */
+    protected function normalizarAno($ano): ?string
+    {
+        $ano = trim((string) $ano);
+
+        return preg_match('/^\d{4}$/', $ano) ? $ano : null;
+    }
+
+    /**
+     * Mês de filtro vindo do request: 1..12 (devolvido como '01'..'12') ou 'Todos'.
+     * Qualquer outra coisa vira null ("não informado").
+     */
+    protected function normalizarMes($mes): ?string
+    {
+        $mes = trim((string) $mes);
+
+        if ($mes === 'Todos') {
+            return 'Todos';
+        }
+
+        if (ctype_digit($mes) && (int) $mes >= 1 && (int) $mes <= 12) {
+            return str_pad((string) (int) $mes, 2, '0', STR_PAD_LEFT);
+        }
+
+        return null;
+    }
+
+    /**
+     * Condição de filtro por ano/mês com parâmetro, no padrão usado pelos DAOs:
+     *  - mês vazio/inválido => $padrao (normalmente "mês corrente");
+     *  - 'Todos'            => $todos;
+     *  - '01'..'12'         => DATE_FORMAT($coluna, '%Y%m') = ?  (parâmetro: ano + mês).
+     * $coluna é sempre um literal do código (ex.: 'movimentos.dataMovimento'), nunca input.
+     */
+    protected function condicaoAnoMes(string $coluna, $ano, $mes, array &$params, string $padrao, string $todos): string
+    {
+        $mes = $this->normalizarMes($mes);
+
+        if ($mes === null) {
+            return $padrao;
+        }
+
+        if ($mes === 'Todos') {
+            return $todos;
+        }
+
+        $params[] = ($this->normalizarAno($ano) ?? '') . $mes;
+
+        return "DATE_FORMAT($coluna, '%Y%m') = ?";
+    }
+
+    /**
+     * Gera "?, ?, ?" para IN/NOT IN e empilha os valores em $params.
+     * Com $int = true (padrão, para IDs), cada valor é convertido para inteiro.
+     * Lista vazia gera "NULL" (IN (NULL) não combina com nada; NOT IN (NULL) também não — trate antes).
+     */
+    protected function placeholders(array $lista, array &$params, bool $int = true): string
+    {
+        $lista = array_values(array_filter($lista, fn($v) => $v !== '' && $v !== null));
+
+        if (empty($lista)) {
+            return 'NULL';
+        }
+
+        foreach ($lista as $v) {
+            $params[] = $int ? (int) $v : $v;
+        }
+
+        return implode(', ', array_fill(0, count($lista), '?'));
+    }
+
+    /**
      * Mantém apenas chaves que são colunas reais da tabela (evita injeção via nome de coluna
      * e mass assignment). Com segurança ativa, idFamilia nunca pode vir dos dados.
      */

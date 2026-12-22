@@ -7,21 +7,22 @@ use MF\Model\Model;
 class DespesasLembrarDAO extends Model {
     public function indexTable($pesquisa, $year = '', $month = '')
     {
-        $where = 'WHERE (DATE_FORMAT(despesas_lembrar.data, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))';
+        $params = [];
 
-        if ($month != '' && $month == 'Todos') {
-            $where = 'WHERE despesas_lembrar.data IS NOT NULL';
-        } elseif ($month != '' && $month != 'Todos') {
-            $where = "WHERE DATE_FORMAT(despesas_lembrar.data, '%Y%m') = '$year$month'";
-        }
+        $where = 'WHERE ' . $this->condicaoAnoMes(
+            'despesas_lembrar.data', $year, $month, $params,
+            '(DATE_FORMAT(despesas_lembrar.data, "%Y%m") = DATE_FORMAT(CURRENT_DATE(), "%Y%m"))',
+            'despesas_lembrar.data IS NOT NULL'
+        );
 
         if ($pesquisa != '') {
-            $where .= ' AND (categorias.categoria LIKE "%' . $pesquisa . '%" OR despesas_lembrar.nomeMovimento LIKE "%' . $pesquisa . '%" OR pagante.proprietario = "' . $pesquisa . '" OR verdadeiro.proprietario = "' . $pesquisa . '")';
+            $where .= ' AND (categorias.categoria LIKE ? OR despesas_lembrar.nomeMovimento LIKE ? OR pagante.proprietario = ? OR verdadeiro.proprietario = ?)';
+            array_push($params, "%$pesquisa%", "%$pesquisa%", $pesquisa, $pesquisa);
         }
 
         $query = "SELECT despesas_lembrar.*, categorias.categoria, categorias.tipo, pagante.proprietario AS propPagante, verdadeiro.proprietario as propReal FROM despesas_lembrar LEFT JOIN proprietarios pagante ON pagante.idProprietario = despesas_lembrar.idProprietarioPagante LEFT JOIN proprietarios verdadeiro ON verdadeiro.idProprietario = despesas_lembrar.idProprietarioReal LEFT JOIN movimentos ON despesas_lembrar.idMovimento = movimentos.idMovimento LEFT JOIN categorias ON categorias.idCategoria = movimentos.idCategoria $where ORDER BY data DESC, valor DESC";
 
-		$result = $this->sql_actions->executarQuery($query);
+		$result = $this->sql_actions->executarQuery($query, $params);
 
         return $result;
     }
