@@ -3,6 +3,7 @@ namespace src\Controllers;
 
 use Exception;
 use MF\Controller\Controller;
+use MF\Security\Password;
 use src\Models\Usuarios\UsuariosDAO;
 use src\Models\Usuarios\UsuariosEntity;
 use src\Services\AcessoService;
@@ -18,9 +19,10 @@ class PrimeiroAcessoController extends Controller {
 
         $obj_usuario->nome = $_POST['nome'];
         $obj_usuario->login = $_POST['login'];
-        $obj_usuario->senha = md5($_POST['senha']);
+        // Texto puro só durante as validações; o hash é gerado logo antes de gravar.
+        $obj_usuario->senha = (string) $_POST['senha'];
         $obj_usuario->hash = $_POST['hash'];
-        $senha_confirmar = md5($_POST['confirmaSenha']);
+        $senha_confirmar = (string) $_POST['confirmaSenha'];
 
         if ($obj_usuario->hash == '') {
             $array_retorno = array(
@@ -55,6 +57,8 @@ class PrimeiroAcessoController extends Controller {
             echo json_encode($array_retorno);
             exit;
         }
+
+        $obj_usuario->senha = Password::hash($obj_usuario->senha);
 
         try {
             $ret = $model_usuario->cadastrarUsuarioSemFamilia($obj_usuario);

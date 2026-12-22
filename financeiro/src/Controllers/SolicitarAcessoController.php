@@ -3,6 +3,7 @@ namespace src\Controllers;
 
 use Exception;
 use MF\Controller\Controller;
+use MF\Security\Password;
 use src\Models\SolicitarAcesso\SolicitarAcessoEntity;
 use src\Models\SolicitarAcesso\SolicitarAcessoDAO;
 use src\Models\Usuarios\UsuariosDAO;
@@ -19,7 +20,7 @@ class SolicitarAcessoController extends Controller {
         $obj_solicitar_acesso->login = $_POST['login'];
 
         $senha_post = $_POST['senha'];
-        $obj_solicitar_acesso->senha = md5($senha_post);
+        $obj_solicitar_acesso->senha = Password::hash((string) $senha_post);
 
         $ret_validacao = (new AcessoService())->validacoesPreInsercao(
             (new UsuariosDAO()), $obj_solicitar_acesso, null
