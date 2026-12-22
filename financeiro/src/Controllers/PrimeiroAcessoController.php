@@ -21,7 +21,8 @@ class PrimeiroAcessoController extends Controller {
         $obj_usuario->login = $_POST['login'];
         // Texto puro só durante as validações; o hash é gerado logo antes de gravar.
         $obj_usuario->senha = (string) $_POST['senha'];
-        $obj_usuario->hash = $_POST['hash'];
+        // Aceita o código digitado com espaços ou em minúsculas (códigos antigos são só números).
+        $obj_usuario->hash = strtoupper(trim((string) ($_POST['hash'] ?? '')));
         $senha_confirmar = (string) $_POST['confirmaSenha'];
 
         if ($obj_usuario->hash == '') {
