@@ -135,7 +135,8 @@ class FamiliaUsuariosController extends Controller {
                     'idFamilia' => $novo_id_familia,
                     'gestor'    => 'T'
                 ],
-                ['idUsuario' =>  $id_usuario]
+                ['idUsuario' =>  $id_usuario],
+                false // usuário ainda está com idFamilia = 0; o WHERE é o próprio usuário da sessão
             );
 
             if (empty($ret['result'])) {

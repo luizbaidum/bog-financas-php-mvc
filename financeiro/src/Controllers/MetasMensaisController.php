@@ -22,7 +22,7 @@ class MetasMensaisController extends Controller {
             'title'    => 'Metas Mensais',
         ];
 
-        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '"1"']], [], []);
+        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '1']], [], []);
 
         $this->renderPage(
             conteudo: 'metas_mensais',

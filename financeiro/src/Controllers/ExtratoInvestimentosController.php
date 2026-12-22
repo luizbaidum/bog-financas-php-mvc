@@ -26,7 +26,7 @@ class ExtratoInvestimentosController extends Controller {
         }
 
         $this->view->data['extrato'] = $model_investimentos->consultarExtrato([]);
-        $this->view->data['lista_invest'] = $model_investimentos->selectAll(new InvestimentosEntity, [['status', '=', '"1"']], [], ['nomeBanco' => 'ASC']);
+        $this->view->data['lista_invest'] = $model_investimentos->selectAll(new InvestimentosEntity, [['status', '=', '1']], [], ['nomeBanco' => 'ASC']);
         $this->view->data['months'] = MonthAndYear::getMonths();
         $this->view->data['years'] = MonthAndYear::getYears();
         $this->view->data['lista_acao'] = $model_investimentos->selectAll(new RendimentosEntity, [], ['rendimentos', 'tipo'], []);

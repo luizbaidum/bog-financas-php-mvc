@@ -36,7 +36,7 @@ class RelatorioDespesasController extends Controller {
             $this->renderSimple('tabela_relat_despesas');
         }
 
-        $this->view->data['lista_categoria'] = $model_categorias->selectAll(new CategoriasEntity(), [['status', '=', '"1"'], ['tipo', '=', '"D"']], [], ['categoria' => 'ASC']);
+        $this->view->data['lista_categoria'] = $model_categorias->selectAll(new CategoriasEntity(), [['status', '=', '1'], ['tipo', '=', 'D']], [], ['categoria' => 'ASC']);
         $this->view->data['lista_regularidade'] = ['F', 'V'];
         $this->view->data['lista_proprietarios'] = $model_categorias->selectAll(new ProprietariosEntity, [], [], []);
 

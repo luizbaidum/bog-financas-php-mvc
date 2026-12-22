@@ -2,9 +2,7 @@
 
 namespace src\Models\SolicitarAcesso;
 
-use Exception;
 use MF\Model\Model;
-use Throwable;
 
 class SolicitarAcessoDAO extends Model {
     public function consultarSolicitarAcessoPorHash(string $hash) : array
@@ -16,49 +14,12 @@ class SolicitarAcessoDAO extends Model {
         return $result;
     }
 
-    public function cadastrar(object $entity, $data)
+    /**
+     * solicitar_acesso não pertence a uma família (o usuário ainda não está logado),
+     * por isso o cadastro roda sempre sem a segurança de idFamilia.
+     */
+    public function cadastrar(object $entity, $data, $apply_security = false)
 	{
-		$arr_values = array();
-
-		try {
-			$table = $entity::main_table;
-			$query = "INSERT INTO $table (";
-
-			foreach ($data as $k => $v) {
-                $query .= "$k, ";
-            }
-
-			$query = rtrim($query, ', ') . ')';
-
-			$query .= 'VALUES (';
-
-			foreach ($data as $k => $v) {
-				$query .= '?, ';
-				$arr_values[] = $v;
-			}
-
-			$query = rtrim($query, ', ') . ')';
-
-			$result = $this->sql_actions->executarQuery($query, $arr_values, false);
-
-			if ($result) {
-				return array(
-					'result' => $result
-				);
-			} else {
-				throw new Exception('Erro ao cadastrar.');
-			}
-		} catch (Throwable $e) {
-			errorHandler(
-				1,
-				$e->getMessage(),
-				$e->getFile(),
-				$e->getLine()
-			);
-
-			return array(
-                'result' => false
-            );
-		}
+		return parent::cadastrar($entity, $data, false);
 	}
 }

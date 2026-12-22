@@ -123,7 +123,7 @@ class AplicacaoService {
                 new ObjetivosEntity(),
                 [
                     ['idContaInvest', '=', $id_conta_invest],
-                    ['finalizado', '=', '"F"']
+                    ['finalizado', '=', 'F']
                 ],
                 [],
                 []

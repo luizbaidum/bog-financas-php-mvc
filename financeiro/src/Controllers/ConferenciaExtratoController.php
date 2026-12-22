@@ -24,7 +24,7 @@ class ConferenciaExtratoController extends Controller {
             'div'      => 'id-tabela-conferencia'
         ];
 
-        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '"1"']], [], []);
+        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '1']], [], []);
 
         $this->renderPage(
             conteudo: 'conferencia_extrato'
@@ -56,7 +56,7 @@ class ConferenciaExtratoController extends Controller {
         $model_conferencia = new ConferenciaExtratoDAO();
 
         $movimentos = $model_movimentos->indexTable('', $ano_filtro, $mes_filtro);
-        $registros_conferidos = $model_conferencia->selectAll(new ConferenciaExtratoEntity, [['dataExtrato', '>=', $_POST['mes_ano'], ['dataExtrato', '<=', $_POST['mes_ano']]], ], [], []);
+        $registros_conferidos = $model_conferencia->selectAll(new ConferenciaExtratoEntity, [['YEAR(dataExtrato)', '=', (int) $ano_filtro], ['MONTH(dataExtrato)', '=', (int) $mes_filtro]], [], []);
 
         $service = new ConferenciaExtratoService();
         $resultado = $service->processarConferencia($dados_formulario, $movimentos, $arquivo);
@@ -142,7 +142,7 @@ class ConferenciaExtratoController extends Controller {
             'div'      => 'id-tabela-conferencia'
         ];
 
-        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '"1"']], [], []);
+        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '1']], [], []);
 
         $this->renderPage(
             conteudo: 'conferencia_extrato_relatorio'
@@ -159,7 +159,7 @@ class ConferenciaExtratoController extends Controller {
         $mes_filtro = $xpl[1] ?? '';
 
         $movimentos = $model_movimentos->indexTable('', $ano_filtro, $mes_filtro);
-        $registros_conferidos = $model_conferencia->selectAll(new ConferenciaExtratoEntity, [["DATE_FORMAT(dataExtrato, '%Y%m')", '=', $ano_filtro . $mes_filtro]], [], []);
+        $registros_conferidos = $model_conferencia->selectAll(new ConferenciaExtratoEntity, [['YEAR(dataExtrato)', '=', (int) $ano_filtro], ['MONTH(dataExtrato)', '=', (int) $mes_filtro]], [], []);
 
         $this->view->data['movimentos'] = $movimentos;
         $this->view->data['registros_conferidos'] = $registros_conferidos;

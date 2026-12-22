@@ -33,7 +33,7 @@ class DespesasLembrarController extends Controller {
             'lista_proprietarios' => $model_investimentos->selectAll(new ProprietariosEntity, [], [], []),
             'categorias'          => $model_despesas_lembrar->selectAll(
                                         new CategoriasEntity, 
-                                        [['status', '=', '"1"']], 
+                                        [['status', '=', '1']], 
                                         [], 
                                         ['tipo' => 'ASC', 'categoria' => 'ASC'],
                                         ['idCategoria' => ['12', '10']]
