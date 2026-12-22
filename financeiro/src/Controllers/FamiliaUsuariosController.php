@@ -10,6 +10,29 @@ use src\Models\Usuarios\UsuariosEntity;
 use src\Services\AcessoService;
 
 class FamiliaUsuariosController extends Controller {
+    /**
+     * O usuário logado é gestor da família? Consulta o banco (não confia na sessão).
+     */
+    private function usuarioLogadoEhGestor(UsuariosDAO $model_usuarios): bool
+    {
+        $usuario = $model_usuarios->detalhar($_SESSION['user'] ?? 0);
+
+        return ($usuario[0]['gestor'] ?? 'F') === 'T';
+    }
+
+    /**
+     * Pode editar o usuário alvo? Gestor edita qualquer usuário da própria família;
+     * os demais só a si mesmos. detalhar() já filtra pela família da sessão.
+     */
+    private function podeEditarUsuario(UsuariosDAO $model_usuarios, int $id_alvo): bool
+    {
+        if ($id_alvo <= 0 || empty($model_usuarios->detalhar($id_alvo))) {
+            return false;
+        }
+
+        return $id_alvo === (int) ($_SESSION['user'] ?? 0) || $this->usuarioLogadoEhGestor($model_usuarios);
+    }
+
     public function index()
     {
         $id_usuario = $_SESSION['user'];
@@ -18,7 +41,7 @@ class FamiliaUsuariosController extends Controller {
         $model_usuarios = new UsuariosDAO();
 
         $nome_familia = (new FamiliaDAO())->consultarNomeFamilia($id_familia);
-        $is_gestor = $model_usuarios->detalhar($id_usuario)[0]['gestor'] == 'T' ? true : false;
+        $is_gestor = $this->usuarioLogadoEhGestor($model_usuarios);
 
         $select_id_familia = $model_usuarios->buscarIdFamiliaUsuarioSemSeguranca($id_usuario);
 
@@ -33,12 +56,18 @@ class FamiliaUsuariosController extends Controller {
             'title'      => 'Família/Usuários',
             'is_gestor'  => $is_gestor,
             'edit'       => [
-                'route' => $this->index_route . '/usuarios?action=edit'
+                'route' => $this->index_route . '/usuarios-index?action=edit'
             ]
         ];
 
         if (isset($_GET['action']) && $_GET['action'] == 'edit' && isset($_GET['idUsuario'])) {
-            $id_usuario_editar = $_GET['idUsuario'];
+            $id_usuario_editar = $this->paramId($_GET['idUsuario']);
+
+            if (! $this->podeEditarUsuario($model_usuarios, $id_usuario_editar)) {
+                $this->renderNullPage();
+                exit;
+            }
+
             $usuario_editar = $model_usuarios->detalhar($id_usuario_editar);
 
             if (empty($usuario_editar)) {
@@ -66,6 +95,10 @@ class FamiliaUsuariosController extends Controller {
         $obj_usuario = new UsuariosEntity();
         $model_usuario = new UsuariosDAO();
         $service_acesso = new AcessoService();
+
+        if (! $this->usuarioLogadoEhGestor($model_usuario)) {
+            $this->responderJson(false, 'Apenas o gestor da família pode cadastrar usuários.');
+        }
 
         $obj_usuario->nome = $_POST['nome'];
         $obj_usuario->login = $_POST['login'];
@@ -117,10 +150,16 @@ class FamiliaUsuariosController extends Controller {
 
     public function cadastrarFamilia()
     {
+        $id_usuario = $_SESSION['user'];
+
+        // Só quem ainda não tem família pode criar uma (fluxo de primeiro acesso).
+        if (! empty($_SESSION['id_familia']) || (new UsuariosDAO())->buscarIdFamiliaUsuarioSemSeguranca($id_usuario) !== '') {
+            $this->responderJson(false, 'Você já pertence a uma família.');
+        }
+
         $model_familia = new FamiliaDAO();
         $model_familia->iniciarTransacao();
         try {
-            $id_usuario = $_SESSION['user'];
 
             $familia_obj = new FamiliaEntity();
             $familia_obj->nomeFamilia = $_POST['nomeFamilia'];
@@ -172,7 +211,13 @@ class FamiliaUsuariosController extends Controller {
         $service_acesso = new AcessoService();
 
         if ($this->isSetPost()) {
-            $obj_usuario->idUsuario = $_POST['idUsuario'];
+            $id_alvo = $this->paramId($_POST['idUsuario'] ?? '');
+
+            if (! $this->podeEditarUsuario($model_usuario, $id_alvo)) {
+                $this->responderJson(false, 'Você não tem permissão para editar este usuário.');
+            }
+
+            $obj_usuario->idUsuario = $id_alvo;
             $obj_usuario->nome = $_POST['nome'];
             $obj_usuario->login = $_POST['login'];
 

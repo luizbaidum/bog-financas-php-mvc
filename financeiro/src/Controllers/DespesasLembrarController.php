@@ -151,7 +151,7 @@ class DespesasLembrarController extends Controller {
             $model_desp_lembrar->iniciarTransacao();
 
             try {
-                foreach ($_POST['itens'] as $id) {
+                foreach ($this->paramIds($_POST['itens'] ?? []) as $id) {
                     $mov_real = $model_desp_lembrar->verificarMovReal($id);
 
                     if (! empty($mov_real)) {

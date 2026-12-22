@@ -69,7 +69,7 @@ class OrcamentoController extends Controller {
             $model_orcamento->iniciarTransacao();
 
             try {
-                foreach ($_POST['itens'] as $id) {
+                foreach ($this->paramIds($_POST['itens'] ?? []) as $id) {
                     $ret = $model_orcamento->delete(new OrcamentoEntity, 'idOrcamento', $id);
 
                     if ($ret != false) {

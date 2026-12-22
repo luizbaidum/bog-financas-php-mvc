@@ -96,8 +96,12 @@ class ProprietariosController extends Controller {
 
      public function editarStatus()
     {
-        $id_proprietario = $_GET['id'];
-        $status = $_GET['status'];
+        $id_proprietario = $this->paramId($_GET['id'] ?? '');
+        $status = $this->paramEnum($_GET['status'] ?? '', ['0', '1']);
+
+        if ($id_proprietario <= 0 || $status === null) {
+            $this->responderJson(false, 'Parâmetros inválidos.');
+        }
 
         if (! empty($id_proprietario) && $status != '') {
 
