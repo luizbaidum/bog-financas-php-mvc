@@ -40,7 +40,7 @@ class InvestimentosController extends Controller {
     {
         $model_investimentos = new InvestimentosDAO();
 
-        $objs = $model_investimentos->selectAll(new ObjetivosEntity, [['finalizado', '=', '"F"']], [], ['saldoAtual' => 'DESC']);
+        $objs = $model_investimentos->selectAll(new ObjetivosEntity, [['finalizado', '=', 'F']], [], ['saldoAtual' => 'DESC']);
         $invests = $model_investimentos->getAllContas(true);
 
         $this->view->settings = [
@@ -64,13 +64,13 @@ class InvestimentosController extends Controller {
         $model = new Model();
 
         $this->view->data['tipo_movimento'] = $_GET['action'];
-        $this->view->data['invests'] = $model->selectAll(new InvestimentosEntity, [['status', '=', '"1"']], [], ['nomeBanco' => 'ASC', 'idProprietario' => 'ASC', 'tituloInvest' => 'ASC']);
+        $this->view->data['invests'] = $model->selectAll(new InvestimentosEntity, [['status', '=', '1']], [], ['nomeBanco' => 'ASC', 'idProprietario' => 'ASC', 'tituloInvest' => 'ASC']);
         $this->view->data['options_list_origem'] = json_encode($model->selectAll(new ObjetivosEntity, [], [], []));
-        $this->view->data['options_list_destino'] = json_encode($model->selectAll(new ObjetivosEntity, [['finalizado', '=', '"F"']], [], []));
-        $this->view->data['categorias'] = $model->selectAll(new CategoriasEntity, [['status', '=', '"1"']], [], ['tipo' => 'ASC', 'categoria' => 'ASC']);
+        $this->view->data['options_list_destino'] = json_encode($model->selectAll(new ObjetivosEntity, [['finalizado', '=', 'F']], [], []));
+        $this->view->data['categorias'] = $model->selectAll(new CategoriasEntity, [['status', '=', '1']], [], ['tipo' => 'ASC', 'categoria' => 'ASC']);
         $this->view->data['url_buscar_mov_mensal'] = $this->index_route . '/buscaMovMensal?buscar=';
         $this->view->data['div_buscar_mov_mensal'] = 'id-content-return';
-        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '"1"']], [], []);
+        $this->view->data['lista_proprietarios'] = $model->selectAll(new ProprietariosEntity, [['status', '=', '1']], [], []);
         $this->view->data['titulo_card'] = 'Cadastro';
 
         $this->renderSimple('definido_movimento_investimento');
@@ -252,7 +252,7 @@ class InvestimentosController extends Controller {
             'extra_url' => $this->index_route . '/edit-status-objetivo?id=',
         ];
 
-        $this->view->data['invests'] = $model->selectAll(new InvestimentosEntity, [['status', '=', '"1"']], [], ['nomeBanco' => 'ASC', 'tituloInvest' => 'ASC']);
+        $this->view->data['invests'] = $model->selectAll(new InvestimentosEntity, [['status', '=', '1']], [], ['nomeBanco' => 'ASC', 'tituloInvest' => 'ASC']);
         $lista_obj = $model->selectAll(new ObjetivosEntity, [], [], []);
 
         $this->view->data['lista_obj'] = $this->processarObjetivos($lista_obj);
@@ -453,7 +453,7 @@ class InvestimentosController extends Controller {
             'div_ajax' => 'id-destino'
         ];
 
-        $this->view->data['categorias'] = $model->selectAll(new CategoriasEntity, [['status', '=', '"1"']], [], ['tipo' => 'ASC', 'categoria' => 'ASC']);
+        $this->view->data['categorias'] = $model->selectAll(new CategoriasEntity, [['status', '=', '1']], [], ['tipo' => 'ASC', 'categoria' => 'ASC']);
 
         $this->renderPage(conteudo: 'investimentos_movimentar', base_interna: 'base_cruds');
     }

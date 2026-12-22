@@ -54,7 +54,7 @@ class HomeController extends Controller {
             }
 
 			$this->view->settings = [
-				'url_edit'   => $this->index_route . '/movimentos?action=edit&idMovimento=',
+				'url_edit'   => $this->index_route . '/movimentos-index?action=edit&idMovimento=',
 				'redirect'   => $this->index_route . '/home',
 				'url_search' => $this->index_route . '/home',
                 'card'       => [
@@ -80,12 +80,12 @@ class HomeController extends Controller {
 
             $preferencia_cards = $model_movimentos->selectAll(
                                     new PreferenciasEntity(),
-                                    [['idPreferencia', '=', '"1"']]
+                                    [['idPreferencia', '=', '1']]
                                 );
 
             $preferencia_investimentos = $model_movimentos->selectAll(
                                     new PreferenciasEntity(),
-                                    [['idPreferencia', '=', '"2"']]
+                                    [['idPreferencia', '=', '2']]
                                 );
 
             $this->view->data['exibir_cards'] = false;

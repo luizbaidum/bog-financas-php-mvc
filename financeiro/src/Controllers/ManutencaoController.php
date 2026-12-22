@@ -24,7 +24,7 @@ class ManutencaoController extends Controller {
             'redirect' => $this->index_route . '/manutencao-index'
         ];
 
-        $this->view->data['lista_proprietarios'] = (new ProprietariosDAO())->selectAll(new ProprietariosEntity(), [['status', '=', '"1"']], [], []);
+        $this->view->data['lista_proprietarios'] = (new ProprietariosDAO())->selectAll(new ProprietariosEntity(), [['status', '=', '1']], [], []);
         $this->view->data['url_buscar_peca'] = $this->index_route . '/buscar-peca?buscar=';
         $this->view->data['div_buscar_peca'] = 'render-ret-pecas-0';
 

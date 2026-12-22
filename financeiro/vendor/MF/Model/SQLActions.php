@@ -57,9 +57,47 @@ class SQLActions {
         }
     }
 
+    /**
+     * idFamilia do usuário logado (0 quando não há sessão).
+     */
+    public function getFamiliaAtual(): int
+    {
+        return (int) $this->defineFamilyUser();
+    }
+
+    /**
+     * Colunas reais da tabela (cache por requisição).
+     * Usado como allowlist de colunas e para saber se a tabela tem idFamilia.
+     */
+    public function getColunasTabela(string $table): array
+    {
+        static $cache = [];
+
+        self::assertIdentifier($table);
+
+        if (!isset($cache[$table])) {
+            $stmt = $this->bd->query("SHOW COLUMNS FROM `$table`");
+            $cache[$table] = array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'Field');
+        }
+
+        return $cache[$table];
+    }
+
+    /**
+     * Garante que um nome de tabela/coluna é um identificador SQL simples.
+     */
+    public static function assertIdentifier(string $name): string
+    {
+        if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name)) {
+            throw new Exception('Identificador SQL inválido: ' . $name);
+        }
+
+        return $name;
+    }
+
     private function setWhereSecurity($operacao, $query)
     {
-        $id_family = $this->defineFamilyUser();
+        $id_family = (int) $this->defineFamilyUser();
 
         if ($operacao == 'SELECT' || $operacao == 'SHOW') {
             try {
@@ -149,7 +187,7 @@ class SQLActions {
             return $result;
         } catch (Exception $e) {
             errorHandler(
-				1, 
+				1,
 				$e->getMessage(),
 				$e->getFile(),
 				$e->getLine()
