@@ -1,4 +1,4 @@
-[![GitHub Release](https://img.shields.io/badge/Release-v4.0-green)]() 
+[![GitHub Release](https://img.shields.io/badge/Release-v2027-green)]() 
 
 ![PHP](https://img.shields.io/badge/php-%23777BB4.svg?style=for-the-badge&logo=php&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/bootstrap-%238511FA.svg?style=for-the-badge&logo=bootstrap&logoColor=white)
