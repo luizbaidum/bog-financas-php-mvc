@@ -33,6 +33,7 @@
                             </div>
 
                             <form method="post" action="<?= $action; ?>">
+                                <?= \MF\Security\Csrf::campo(); ?>
                                 <div class="mb-3">
                                     <label for="login" class="form-label">Login</label>
                                     <div class="input-group">
