@@ -7,7 +7,7 @@ const pagina_atual = window.location.pathname;
  */
 function tratarNaoAutorizado(response) {
     if (response.status === 401) {
-        window.location.href = '/logout?erro=true';
+        window.location.href = '/?erro=true';
         return true;
     }
 
