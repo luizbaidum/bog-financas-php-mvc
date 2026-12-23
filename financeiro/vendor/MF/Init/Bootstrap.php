@@ -163,7 +163,7 @@ abstract class Bootstrap {
             exit;
         }
 
-        header('Location: /logout?erro=true');
+        header('Location: /?erro=true');
         exit;
     }
 
@@ -215,7 +215,7 @@ abstract class Bootstrap {
 
         // Formulário de login com token vencido (ex.: página aberta há muito tempo): volta para o login.
         if ($path === '/login') {
-            header('Location: /logout?expirado=true');
+            header('Location: /?expirado=true');
             exit;
         }
 

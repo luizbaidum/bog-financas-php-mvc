@@ -27,7 +27,30 @@ class LoginController extends Controller {
         $this->view->settings['sys_version_msg'] = $git_hub_infos['release_name'];
         $this->view->settings['ok_get_github'] = $this->ok_get_github;
 
+        // Não encerra a sessão aqui: quem chega sem login (ou com a página expirada) é
+        // mandado para "/", e o token CSRF da sessão precisa continuar o mesmo.
+        $this->definirMensagemLogin();
+
         $this->renderLoginPage();
+    }
+
+    /**
+     * Mensagem exibida na tela de login conforme o motivo do redirecionamento.
+     */
+    private function definirMensagemLogin(): void
+    {
+        $mensagens = [
+            'erro'      => 'Faça login primeiro.',
+            'logout'    => 'Você está desconectado.',
+            'expirado'  => 'A página expirou. Faça login novamente.',
+            'incorrect' => 'Usuário e/ou senha incorreto(s).',
+        ];
+
+        foreach ($mensagens as $param => $mensagem) {
+            if (isset($_GET[$param])) {
+                $this->view->data['mensagem'] = $mensagem;
+            }
+        }
     }
 
     public function executarLogin()
@@ -85,21 +108,7 @@ class LoginController extends Controller {
     {
         Sessao::encerrar();
 
-        if (isset($_GET['erro'])) {
-            $this->view->data['mensagem'] = 'Faça login primeiro.';
-        }
-
-        if (isset($_GET['logout'])) {
-            $this->view->data['mensagem'] = 'Você está desconectado.';
-        }
-
-        if (isset($_GET['expirado'])) {
-            $this->view->data['mensagem'] = 'A página expirou. Faça login novamente.';
-        }
-
-        if (isset($_GET['incorrect'])) {
-            $this->view->data['mensagem'] = 'Usuário e/ou senha incorreto(s).';
-        }
+        $this->definirMensagemLogin();
 
         $this->view->settings['action'] = '/login';
         $this->view->settings['url_primeiro_acesso'] = $this->index_route . '/primeiro-acesso';

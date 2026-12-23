@@ -45,30 +45,21 @@ class Sessao
     }
 
     /**
-     * Encerra a sessão por completo: limpa os dados, apaga o cookie e destrói a sessão no servidor.
+     * Encerra a sessão do usuário: apaga todos os dados, destrói a sessão antiga no servidor
+     * e já entrega um ID novo e vazio (o ID antigo deixa de valer).
+     *
+     * A sessão continua ativa (vazia) de propósito: a tela de login exibida logo após o
+     * logout precisa gravar o token CSRF, e isso só funciona se o cookie da sessão nova
+     * sair aqui, antes de qualquer HTML ser enviado.
      */
     public static function encerrar(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
-            return;
+            self::iniciar();
         }
 
         $_SESSION = [];
-
-        if (ini_get('session.use_cookies')) {
-            $p = session_get_cookie_params();
-
-            setcookie(session_name(), '', [
-                'expires'  => time() - 42000,
-                'path'     => $p['path'],
-                'domain'   => $p['domain'],
-                'secure'   => $p['secure'],
-                'httponly' => $p['httponly'],
-                'samesite' => $p['samesite'] ?: 'Lax',
-            ]);
-        }
-
-        session_destroy();
+        session_regenerate_id(true);
     }
 
     private static function isHttps(): bool
