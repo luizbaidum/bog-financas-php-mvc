@@ -14,6 +14,35 @@ function tratarNaoAutorizado(response) {
     return false;
 }
 
+/**
+ * Headers padrão das chamadas AJAX, incluindo o token CSRF impresso
+ * em <meta name="csrf-token"> (o servidor recusa escrita sem ele).
+ */
+function cabecalhosAjax() {
+    let meta = document.querySelector('meta[name="csrf-token"]');
+
+    return {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRF-Token': meta ? meta.getAttribute('content') : ''
+    };
+}
+
+/**
+ * Token CSRF recusado (403): mostra a mensagem do servidor.
+ * Retorna true quando tratou a resposta.
+ */
+function tratarProibido(response) {
+    if (response.status !== 403) {
+        return false;
+    }
+
+    response.json()
+        .then(resp => alert(resp.mensagem || 'Ação não permitida. Recarregue a página.'))
+        .catch(() => alert('Ação não permitida. Recarregue a página.'));
+
+    return true;
+}
+
 function requireAjaxOperation(user_options) {
     let default_options = {
         action: null,
@@ -31,7 +60,7 @@ function requireAjaxOperation(user_options) {
     fetch(defined.action, {
         method: defined.method,
         body: defined.data,
-        headers: {'X-Requested-With': 'XMLHttpRequest'}
+        headers: cabecalhosAjax()
     })
     .then(response => {
         if (tratarNaoAutorizado(response)) {
@@ -40,6 +69,7 @@ function requireAjaxOperation(user_options) {
 
         if (!response.ok) {
             stopLoading();
+            tratarProibido(response);
             return;
         }
 
@@ -96,10 +126,10 @@ function requireAjaxRender(user_options) {
     fetch(defined.action, {
         method: defined.method,
         body: defined.data,
-        headers: {'X-Requested-With': 'XMLHttpRequest'}
+        headers: cabecalhosAjax()
     })
     .then(response => {
-        if (tratarNaoAutorizado(response)) {
+        if (tratarNaoAutorizado(response) || tratarProibido(response)) {
             return;
         }
 

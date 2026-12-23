@@ -4,6 +4,8 @@ namespace src\Controllers;
 
 use MF\API\GitHub;
 use MF\Controller\Controller;
+use MF\Security\Csrf;
+use MF\Security\Sessao;
 use src\Models\Usuarios\UsuariosDAO;
 
 class LoginController extends Controller {
@@ -47,15 +49,21 @@ class LoginController extends Controller {
                     if (count($logon) > 1) {
                         $this->view->data['mensagem'] = 'Erro ao realizar login. Favor entrar em contato com suporte.';
                         $this->renderNullPage();
+                        exit;
                     }
 
                     if (!empty($logon) && count($logon) == 1) {
+                        // ID de sessão novo a cada login: impede fixação de sessão.
+                        Sessao::regenerar();
+                        Csrf::renovar();
+
                         $_SESSION['user'] = $logon[0]['idUsuario'];
                         $_SESSION['nivel'] = $logon[0]['nivel'];
                         $_SESSION['id_familia'] = $logon[0]['idFamilia'];
                         $_SESSION['logado'] = true;
 
                         header('Location: /home');
+                        exit;
                     } else {
                         $this->renderizarModalAlerta('Atenção!', 'Usuário ou senha incorretos.');
                     }
@@ -75,7 +83,7 @@ class LoginController extends Controller {
 
     public function logout()
     {
-        session_destroy();
+        Sessao::encerrar();
 
         if (isset($_GET['erro'])) {
             $this->view->data['mensagem'] = 'Faça login primeiro.';
@@ -83,6 +91,10 @@ class LoginController extends Controller {
 
         if (isset($_GET['logout'])) {
             $this->view->data['mensagem'] = 'Você está desconectado.';
+        }
+
+        if (isset($_GET['expirado'])) {
+            $this->view->data['mensagem'] = 'A página expirou. Faça login novamente.';
         }
 
         if (isset($_GET['incorrect'])) {

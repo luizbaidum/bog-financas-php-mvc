@@ -3,6 +3,7 @@
 namespace MF\Init;
 
 use MF\Controller\Controller;
+use MF\Security\Csrf;
 use src\Controllers\PrimeiroAcessoController;
 
 abstract class Bootstrap {
@@ -30,6 +31,7 @@ abstract class Bootstrap {
 	protected function run($url)
     {
         $this->validarLogado();
+        $this->validarCsrf();
         $this->validarExisteFamilia();
 
         $route = $this->findMatchingRoute($url);
@@ -162,6 +164,64 @@ abstract class Bootstrap {
         }
 
         header('Location: /logout?erro=true');
+        exit;
+    }
+
+    /**
+     * Rotas que alteram dados mesmo quando chamadas via GET (leem $_GET).
+     * Exigem o token CSRF em qualquer método.
+     */
+    private const ROTAS_ESCRITA_VIA_GET = [
+        '/edit-status-categoria',
+        '/edit-status-investimento',
+        '/edit-status-objetivo',
+        '/edit-status-proprietario',
+    ];
+
+    /**
+     * Toda requisição que altera dados (POST/PUT/PATCH/DELETE e as rotas acima)
+     * precisa trazer o token CSRF da sessão.
+     */
+    private function validarCsrf()
+    {
+        $metodo = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+        $path = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        if ($path !== '/') {
+            $path = rtrim($path, '/');
+        }
+
+        $metodo_leitura = in_array($metodo, ['GET', 'HEAD', 'OPTIONS'], true);
+
+        if ($metodo_leitura && !in_array($path, self::ROTAS_ESCRITA_VIA_GET, true)) {
+            return;
+        }
+
+        if (Csrf::validar()) {
+            // O token não é dado de negócio: não deve chegar aos controllers/DAOs.
+            unset($_POST[Csrf::CAMPO]);
+            return;
+        }
+
+        if (Controller::isAjaxRequest()) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'result'   => false,
+                'mensagem' => 'Sua sessão foi renovada. Recarregue a página e tente novamente.'
+            ]);
+            exit;
+        }
+
+        // Formulário de login com token vencido (ex.: página aberta há muito tempo): volta para o login.
+        if ($path === '/login') {
+            header('Location: /logout?expirado=true');
+            exit;
+        }
+
+        // Demais casos (ex.: <img src="/edit-status-..."> em outro site): recusa sem derrubar a sessão.
+        http_response_code(403);
+        $this->renderAcessoNegado('Requisição inválida. Recarregue a página e tente novamente.');
         exit;
     }
 

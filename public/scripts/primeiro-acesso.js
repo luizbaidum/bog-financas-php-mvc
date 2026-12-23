@@ -6,8 +6,12 @@ class PrimeiroAcesso {
         fetch(url_action, {
             method: 'POST',
             body: data,
-            headers: {'X-Requested-With': 'XMLHttpRequest'}
+            headers: cabecalhosAjax()
         }).then(response => {
+            if (tratarProibido(response)) {
+                return;
+            }
+
             if (response.ok) {
                 response.text()
                     .then(resp_text => {
