@@ -11,11 +11,17 @@ use Monolog\Handler\BrowserConsoleHandler;
 
 class Conexao {
 
+	// Uma única conexão por requisição: todos os Models/DAOs (e Services) enxergam a mesma transação.
+	private static ?\PDO $con = null;
+
 	public function getDb()
 	{
 		try {
-			$con = (new ConfigConnection())->getConnection();
-			return $con;
+			if (self::$con === null) {
+				self::$con = (new ConfigConnection())->getConnection();
+			}
+
+			return self::$con;
 		} catch(\PDOException $e) {
 			$logger = new Logger('log_conexao.txt');
 			$logger->pushHandler(new BrowserConsoleHandler(Logger::ERROR));
