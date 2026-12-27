@@ -6,7 +6,6 @@ use src\Models\Categorias\CategoriasDAO;
 use src\Models\Categorias\CategoriasEntity;
 use src\Models\Movimentos\MovimentosDAO;
 use src\Models\Proprietarios\ProprietariosEntity;
-use src\System\MonthAndYear;
 
 class RelatorioDespesasController extends Controller {
     public function index()
@@ -33,6 +32,10 @@ class RelatorioDespesasController extends Controller {
             }
 
             $this->view->data['relatorio'] = $model_movimentos->relatorioDespesas($_POST);
+            $this->view->data['exibir_descricao'] = false;
+            if ($_POST['tipoRelatorio'] == 'analitico') {
+                $this->view->data['exibir_descricao'] = true;
+            }
             $this->renderSimple('tabela_relat_despesas');
         }
 

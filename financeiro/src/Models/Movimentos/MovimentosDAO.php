@@ -508,18 +508,30 @@ class MovimentosDAO extends Model {
             $params[] = $post['idProprietario'];
         }
 
-        $query = "SELECT movimentos.idMovimento,
+        $select = 'movimentos.idMovimento,
                     movimentos.nomeMovimento,
                     SUM(movimentos.valor) AS valor,
                     movimentos.dataMovimento,
                     categorias.categoria,
                     categorias.regularidade,
-                    proprietarios.proprietario
+                    proprietarios.proprietario';
+        $group = 'movimentos.idMovimento';
+        if ($post['tipoRelatorio'] == 'sintetico') {
+            $group = 'movimentos.idCategoria, proprietarios.idProprietario';
+            $select = 'movimentos.idCategoria,
+                    proprietarios.idProprietario,
+                    SUM(movimentos.valor) AS valor,
+                    categorias.categoria,
+                    categorias.regularidade,
+                    proprietarios.proprietario';
+        }
+
+        $query = "SELECT $select
                     FROM movimentos
                     INNER JOIN categorias ON categorias.idCategoria = movimentos.idCategoria
                     INNER JOIN proprietarios ON proprietarios.idProprietario = movimentos.idProprietario
                     WHERE $where
-                    GROUP BY movimentos.idCategoria
+                    GROUP BY $group
                     ORDER BY valor ASC";
 
         $result = $this->sql_actions->executarQuery($query, $params);
