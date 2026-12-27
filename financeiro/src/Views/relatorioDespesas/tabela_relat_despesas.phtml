@@ -23,7 +23,10 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light">
                     <tr class="text-secondary">
-                        <th class="py-3 border-0 fw-semibold">Despesa</th>
+                        <?php if ($exibir_descricao): ?>
+                            <th class="py-3 border-0 fw-semibold">Descrição</th>
+                        <?php endif; ?>
+                        <th class="py-3 border-0 fw-semibold">Categoria</th>
                         <th class="py-3 border-0 fw-semibold text-end">Valor</th>
                     </tr>
                 </thead>
@@ -40,6 +43,9 @@
                             $total += $value['valor'];
                         ?>
                             <tr class="border-bottom">
+                                <?php if ($exibir_descricao): ?>
+                                    <td><?= $value['nomeMovimento']; ?></td>
+                                <?php endif; ?>
                                 <td>
                                     <?= $value['categoria'] . ' (' . $value['regularidade'] . ')'; ?>
                                 </td>
@@ -50,7 +56,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="table-dark">
-                        <td class="ps-4">Total de registros: <?= $total_linhas; ?></td>
+                        <td <?= $exibir_descricao ? 'colspan="2"' : '' ?>class="ps-4">Total de registros: <?= $total_linhas; ?></td>
                         <td class="text-end">R$ <?= NumbersHelper::formatUStoBR($total); ?></td>
                     </tr>
                 </tfoot>
