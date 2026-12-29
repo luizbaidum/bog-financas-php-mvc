@@ -1,6 +1,6 @@
 {
-  "name": "Bog Finanças",
-  "short_name": "Bog Finanças",
+  "name": "LB Finanças",
+  "short_name": "LB Finanças",
   "description": "Lançamento de despesas por voz.",
   "start_url": "/voz-index",
   "scope": "/",

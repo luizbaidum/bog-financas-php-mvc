@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="<?= htmlspecialchars(\MF\Security\Csrf::token(), ENT_QUOTES, 'UTF-8'); ?>">
     <link rel="manifest" href="<?= Diretorio::getBaseUrl() ?>/manifest.json">
     <meta name="theme-color" content="#f2efe6">
-    <title><?= $title ?? $this->view->settings['title'] ?? 'Bog Finanças'; ?></title>
+    <title><?= $title ?? $this->view->settings['title'] ?? 'LB Finanças'; ?></title>
     <link rel="stylesheet" href="<?= Diretorio::getBaseUrl() ?>/css/bootstrap.css">
     <link rel="stylesheet" href="<?= Diretorio::getBaseUrl() ?>/css/custom.css">
     <link rel="stylesheet" href="<?= Diretorio::getBaseUrl() ?>/css/media-query.css">
