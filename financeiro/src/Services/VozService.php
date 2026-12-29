@@ -166,6 +166,36 @@ class VozService
         return strtr(strtoupper($m[1]), array_flip(self::MAIUSCULAS)) . $m[2];
     }
 
+    /**
+     * Palavra-chave no formato guardado: minúsculas, sem acento, só letras/números/espaço/+/-.
+     * Devolve "" se não sobrar nada utilizável.
+     */
+    public static function normalizarPalavra(string $s): string
+    {
+        $s = self::normalizar($s);
+        $s = preg_replace('/[^a-z0-9 +\\-]/', '', $s);
+        $s = trim(preg_replace('/\\s+/', ' ', $s));
+
+        return self::cortar($s, 60);
+    }
+
+    /**
+     * "mercado, Padaria; feira" -> ["mercado", "padaria", "feira"] (normalizadas, sem repetição).
+     */
+    public static function separarPalavras(string $lista): array
+    {
+        $saida = [];
+
+        foreach (preg_split('/[,;\\n]+/', $lista) ?: [] as $item) {
+            $p = self::normalizarPalavra($item);
+
+            if ($p !== '') {
+                $saida[$p] = $p;
+            }
+        }
+
+        return array_values($saida);
+    }
     public static function normalizar(string $s): string
     {
         $s = self::minusculas($s);

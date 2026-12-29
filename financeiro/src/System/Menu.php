@@ -40,7 +40,7 @@ class Menu {
             'Indicadores', 'Investimentos', 'Extrato Investimentos', 'Orçamento', 'Evolução Investimentos', 'Extrato por Proprietário', 'Metas Mensais', 'Conferência de Extrato', 'Relatório de Despesas', 'Projeção', 'Manutenção'
         ],
         'Config.' => [
-            'Preferências', 'Proprietários', 'Usuários'
+            'Preferências', 'Proprietários', 'Usuários', 'Palavras de Voz'
         ],
         // 'Lembrar' => [
         //     'Despesas'
@@ -55,7 +55,7 @@ class Menu {
             'indicadores-index', 'contas-investimentos-index', 'extrato-investimentos-index', 'orcamento-index', 'evolucao-rendimentos-index', 'extrato-proprietarios', 'metas-mensais-index', 'relatorio-conferencia-extrato', 'relatorio-despesas-index', 'projecao-index', 'relatorio-manutencao'
         ],
         'Config.' => [
-            'preferencias-index', 'proprietarios', 'usuarios-index'
+            'preferencias-index', 'proprietarios', 'usuarios-index', 'voz-palavras'
         ],
         // 'Lembrar' => [
         //     'lembrar-despesas'

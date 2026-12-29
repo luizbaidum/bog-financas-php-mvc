@@ -46,6 +46,57 @@
         el.value = existe ? String(valor) : '';
     }
 
+    // ---------------------------------------------------------------- "lembrar esta palavra"
+
+    const bloco = campo('idLembrarBloco');
+    const caixaLembrar = campo('idLembrar');
+    const campoPalavra = campo('idLembrarPalavra');
+    const rotuloDestino = campo('idLembrarDestino');
+
+    // O que a interpretação sugeriu: a oferta de "lembrar" só aparece se a palavra era
+    // desconhecida ou se o usuário trocou a categoria sugerida.
+    const sugestao = {interpretou: false, categoriaValor: '', reconheceu: false};
+
+    function normalizarPalavra(s) {
+        return s.toLowerCase()
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9 +-]/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
+    }
+
+    function ocultarLembrar() {
+        bloco.classList.add('d-none');
+        caixaLembrar.checked = false;
+    }
+
+    function atualizarLembrar() {
+        const cat = campo('idCategoria');
+        const opcao = cat.options[cat.selectedIndex];
+        const rotulo = opcao ? opcao.textContent.trim() : '';
+        const aplicacaoOuResgate = / - (A|RA)$/.test(rotulo);
+
+        const mudou = sugestao.interpretou && (!sugestao.reconheceu || cat.value !== sugestao.categoriaValor);
+        const mostrar = mudou && cat.value !== '' && !aplicacaoOuResgate;
+
+        if (!mostrar) {
+            ocultarLembrar();
+            return;
+        }
+
+        if (bloco.classList.contains('d-none')) {
+            caixaLembrar.checked = true;
+            if (campoPalavra.value === '') {
+                campoPalavra.value = normalizarPalavra(campo('idNomeMovimento').value);
+            }
+        }
+
+        rotuloDestino.textContent = rotulo.replace(/ - (D|R)$/, '');
+        bloco.classList.remove('d-none');
+    }
+
+    campo('idCategoria').addEventListener('change', atualizarLembrar);
+
     function preencher(d) {
         definir('idNomeMovimento', d.nomeMovimento);
         definir('idDataMovimento', d.dataMovimento);
@@ -54,6 +105,12 @@
         selecionar('idCategoria', d.categoriaValor || '');
         selecionar('idProprietario', d.idProprietario ?? '');
         selecionar('idContaInvest', d.idContaInvest ?? '');
+
+        sugestao.interpretou = true;
+        sugestao.categoriaValor = campo('idCategoria').value;
+        sugestao.reconheceu = !!(d.reconhecido && d.reconhecido.categoria);
+        campoPalavra.value = '';
+        ocultarLembrar();
 
         // Faz a tela mostrar o campo de objetivo quando for aplicação/resgate (código já existente).
         campo('idCategoria').dispatchEvent(new Event('change', {bubbles: true}));
@@ -111,8 +168,35 @@
         }
     });
 
-    // Depois de salvar, o formulário é limpo: limpa também os avisos.
-    form.addEventListener('reset', () => mostrarAvisos([]));
+    // Depois de salvar, o formulário é limpo: limpa também os avisos e a oferta de "lembrar".
+    form.addEventListener('reset', () => {
+        mostrarAvisos([]);
+        sugestao.interpretou = false;
+        campoPalavra.value = '';
+        ocultarLembrar();
+    });
+
+    // Lançamento salvo com sucesso: se marcou "lembrar", grava a palavra.
+    // (O evento é disparado por functions.js ANTES de o formulário ser limpo, então os valores ainda existem.)
+    document.addEventListener('ajax:sucesso', (e) => {
+        if (e.detail.id_form !== form.id) {
+            return;
+        }
+
+        const palavra = campoPalavra.value.trim();
+        const visivel = !bloco.classList.contains('d-none');
+        const idCategoria = campo('idCategoria').value.split(' - ')[0];
+
+        if (!visivel || !caixaLembrar.checked || palavra === '' || idCategoria === '') {
+            return;
+        }
+
+        const dados = new FormData();
+        dados.append('palavra', palavra);
+        dados.append('idCategoria', idCategoria);
+
+        fetch('/voz-lembrar', {method: 'POST', body: dados, headers: cabecalhosAjax()}).catch(() => {});
+    });
 
     /**
      * Conferência antes de enviar. Roda ANTES do envio padrão (fase de captura) e o bloqueia
