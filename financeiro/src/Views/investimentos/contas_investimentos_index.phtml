@@ -301,7 +301,7 @@
                                 <tr class="text-secondary">
                                     <th class="ps-4 py-3 border-0 fw-semibold">Proprietário</th>
                                     <th class="py-3 border-0 fw-semibold">Investimento</th>
-                                    <th class="py-3 border-0 fw-semibold">Projeção rendimento AM R$</th>
+                                    <th class="py-3 border-0 fw-semibold">Projeção rend. am R$</th>
                                     <th class="pe-4 py-3 border-0 fw-semibold">%</th>
                                 </tr>
                             </thead>
@@ -323,15 +323,15 @@
                                             <div class="fw-semibold text-dark"><?= $val['nomeBanco'] . ' ' . $val['tituloInvest']; ?></div>
                                         </td>
                                         <td class="py-3">
-                                            <span class="text-success fw-semibold">R$ <?= NumbersHelper::formatUStoBR($val['ultimoRendimentoAM']); ?></span>
+                                            <span class="<?= $val['ultimoRendimentoAM'] > 0 ? 'text-success' : 'text-danger'; ?> fw-semibold">R$ <?= NumbersHelper::formatUStoBR($val['ultimoRendimentoAM']); ?></span>
                                         </td>
                                         <td class="pe-4 py-3">
                                             <?php
                                                 $percentual_rend = $val['saldoAnterior'] > 0 ? ($val['ultimoRendimentoAM'] / $val['saldoAnterior']) * 100 : 0;
                                                 $percentual_rend_formatado = NumbersHelper::formatUStoBR($percentual_rend);
                                             ?>
-                                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">
-                                                +<?= $percentual_rend_formatado; ?>%
+                                            <span class="badge <?= $percentual_rend > 0 ? 'bg-success' : 'bg-danger'; ?> bg-opacity-10 <?= $percentual_rend > 0 ? 'text-success' : 'text-danger'; ?> px-3 py-2 rounded-pill">
+                                                <?= $percentual_rend_formatado; ?>%
                                             </span>
                                         </td>
                                     </tr>
