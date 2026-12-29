@@ -91,6 +91,8 @@ function requireAjaxOperation(user_options) {
                         if (!defined.modal || defined.modal == 'false') {
                             if (resposta.result || resposta.result == 'true') {
                                 titulo = 'Sucesso!';
+                                // Aviso para quem precisa reagir ao salvamento (lê o formulário ANTES do reset abaixo).
+                                document.dispatchEvent(new CustomEvent('ajax:sucesso', {detail: {id_form: defined.id_form}}));
                                 limparForm(defined.id_form);
                                 limparMovMensalVinculado();
                                 modalAlerta(titulo, texto);

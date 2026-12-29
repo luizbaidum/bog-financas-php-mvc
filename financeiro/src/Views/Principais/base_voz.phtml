@@ -1,0 +1,60 @@
+<div class="container">
+	<div class="mt-2 mb-2">
+		<div class="card p-2">
+			<div class="text-center">
+				<?= $title; ?>
+			</div>
+		</div>
+	</div>
+
+	<div class="mt-2 mb-2">
+		<form
+			class="form-inline submit-form-crud-ajax"
+			method="POST"
+			name="form-crud"
+			id="idform-crud"
+			data-action="<?= $action; ?>"
+			data-redirect="<?= $redirect; ?>"
+		>
+			<div class="card border-0 shadow-sm mb-2">
+				<div class="card-body p-2">
+					<label for="idTextoVoz" class="form-label fw-bold">Diga o lançamento</label>
+					<textarea
+						id="idTextoVoz"
+						name="textoVoz"
+						class="form-control"
+						rows="2"
+						maxlength="300"
+						placeholder="Ex.: mercado 45 reais ontem   |   apliquei 500 no poupex"
+						autocomplete="off"
+					></textarea>
+					<div class="form-text">Toque no microfone do teclado e fale. Depois toque em Interpretar.</div>
+					<div class="mt-2">
+						<button id="idBtnInterpretar" type="button" class="btn btn-primary">Interpretar</button>
+					</div>
+					<ul id="idAvisosVoz" class="text-danger small mt-2 mb-0 ps-3"></ul>
+					<div id="idLembrarBloco" class="border rounded p-2 mt-2 d-none">
+						<div class="form-check">
+							<input class="form-check-input" type="checkbox" id="idLembrar">
+							<label class="form-check-label" for="idLembrar">
+								Lembrar a palavra
+								<input type="text" id="idLembrarPalavra" class="form-control form-control-sm d-inline-block w-auto" maxlength="60" autocomplete="off">
+								como <strong id="idLembrarDestino"></strong>
+							</label>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div>
+				<?= $this->carregarConteudo(); ?>
+			</div>
+			<div class="p-2 bg-light bg-gradient rounded">
+				<button id="salvar" type="submit" class="btn btn-success m-1">Salvar</button>
+				<button id="cancelar" class="btn btn-danger m-1" type="button" onclick="returnToHome()">Cancelar/Voltar</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script src="<?= \src\Diretorio::getBaseUrl() ?>/scripts/voz.js?<?= round(microtime(true), 0); ?>"></script>

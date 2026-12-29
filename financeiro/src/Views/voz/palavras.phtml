@@ -1,0 +1,79 @@
+<?php
+    // Todo texto vindo do banco é escapado: nomes de categoria/conta são digitados pelo usuário.
+    $h = fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+
+    $rotulo_tipo = ['R' => 'Receita', 'D' => 'Despesa', 'A' => 'Aplicação', 'RA' => 'Resgate'];
+
+    usort($categorias, fn($a, $b) => [$a['tipo'], \src\Services\VozService::normalizar(trim($a["categoria"]))] <=> [$b['tipo'], \src\Services\VozService::normalizar(trim($b["categoria"]))]);
+?>
+
+<div class="container">
+    <div class="mt-2 mb-2">
+        <div class="card p-2">
+            <div class="text-center"><?= $h($this->view->settings['title']); ?></div>
+        </div>
+    </div>
+
+    <form id="idFormPalavras" data-action="<?= $h($url_salvar); ?>" autocomplete="off">
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-dark text-white">
+                <h6 class="card-title mb-0">Categorias</h6>
+            </div>
+            <div class="card-body p-2">
+                <p class="small text-muted mb-2">
+                    Escreva as palavras separadas por vírgula. Acentos e maiúsculas não importam.
+                    Cada palavra deve ficar em <strong>um só lugar</strong>.
+                </p>
+                <?php foreach ($categorias as $c): $id = (int) $c['idCategoria']; ?>
+                    <div class="mb-2">
+                        <label class="form-label mb-0 fw-bold" for="cat-<?= $id; ?>">
+                            <?= $h(trim($c['categoria'])); ?>
+                            <span class="badge bg-secondary"><?= $h($rotulo_tipo[$c['tipo']] ?? $c['tipo']); ?></span>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="cat-<?= $id; ?>"
+                            name="cat[<?= $id; ?>]"
+                            value="<?= $h(implode(', ', $por_categoria[$id] ?? [])); ?>"
+                        >
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-dark text-white">
+                <h6 class="card-title mb-0">Contas de investimento</h6>
+            </div>
+            <div class="card-body p-2">
+                <p class="small text-muted mb-2">
+                    Para aplicações e resgates: como você chama cada conta
+                    (ex.: <em>poupex</em>, <em>cofre mãe</em>). Se duas contas têm o mesmo nome, use o banco (<em>poupança caixa</em>).
+                </p>
+                <?php foreach ($contas as $c): $id = (int) $c['idContaInvest']; ?>
+                    <div class="mb-2">
+                        <label class="form-label mb-0 fw-bold" for="conta-<?= $id; ?>">
+                            <?= $h($c['nomeBanco'] . ' - ' . $c['tituloInvest']); ?>
+                        </label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="conta-<?= $id; ?>"
+                            name="conta[<?= $id; ?>]"
+                            value="<?= $h(implode(', ', $por_conta[$id] ?? [])); ?>"
+                        >
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+
+        <div class="p-2 bg-light bg-gradient rounded">
+            <button id="idBtnSalvarPalavras" type="submit" class="btn btn-success m-1">Salvar palavras</button>
+            <button class="btn btn-danger m-1" type="button" onclick="returnToHome()">Cancelar/Voltar</button>
+            <span id="idStatusPalavras" class="ms-2" role="status"></span>
+        </div>
+    </form>
+</div>
+
+<script src="<?= \src\Diretorio::getBaseUrl() ?>/scripts/voz-palavras.js?<?= round(microtime(true), 0); ?>"></script>
