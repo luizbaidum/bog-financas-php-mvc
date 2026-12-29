@@ -34,7 +34,7 @@ class Menu {
 
     public array $titles = [
         'Cadastros' => [
-            'Categorias', 'Movimentos', 'Investimentos', 'Movimentos Mensais', 'Objetivos Invest.', 'Orçamento', 'Orçamento do Realizado', 'Movimento entre Investimentos', 'Metas Mensais', 'Conferência de Extrato', 'Manutenção'
+            'Categorias', 'Movimentos', 'Lançar por Voz', 'Investimentos', 'Movimentos Mensais', 'Objetivos Invest.', 'Orçamento', 'Orçamento do Realizado', 'Movimento entre Investimentos', 'Metas Mensais', 'Conferência de Extrato', 'Manutenção'
         ],
         'Consultas' => [
             'Indicadores', 'Investimentos', 'Extrato Investimentos', 'Orçamento', 'Evolução Investimentos', 'Extrato por Proprietário', 'Metas Mensais', 'Conferência de Extrato', 'Relatório de Despesas', 'Projeção', 'Manutenção'
@@ -49,7 +49,7 @@ class Menu {
 
     public array $routes = [
         'Cadastros' => [
-            'categorias', 'movimentos-index', 'investimentos', 'movimentos-mensais-index', 'objetivos', 'orcamento', 'orcamento-do-realizado', 'investimentos-movimentar', 'metas-mensais', 'conferencia-extrato-index', 'manutencao-index'
+            'categorias', 'movimentos-index', 'voz-index', 'investimentos', 'movimentos-mensais-index', 'objetivos', 'orcamento', 'orcamento-do-realizado', 'investimentos-movimentar', 'metas-mensais', 'conferencia-extrato-index', 'manutencao-index'
         ],
         'Consultas' => [
             'indicadores-index', 'contas-investimentos-index', 'extrato-investimentos-index', 'orcamento-index', 'evolucao-rendimentos-index', 'extrato-proprietarios', 'metas-mensais-index', 'relatorio-conferencia-extrato', 'relatorio-despesas-index', 'projecao-index', 'relatorio-manutencao'

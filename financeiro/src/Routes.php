@@ -53,6 +53,8 @@ class Routes extends Bootstrap {
         $routes[] = array('route' => '/preferencias-index', 'controller' => 'PreferenciasController', 'action' => 'index');
         $routes[] = array('route' => '/salvar-preferencias', 'controller' => 'PreferenciasController', 'action' => 'editarPreferencia');
         $routes[] = array('route' => '/nova-preferencia', 'controller' => 'PreferenciasController', 'action' => 'cadastrarPreferencia');
+        $routes[] = array('route' => '/voz-index', 'controller' => 'VozController', 'action' => 'index');
+        $routes[] = array('route' => '/voz-interpretar', 'controller' => 'VozController', 'action' => 'interpretar');
 
         $routes[] = array('route' => '/evolucao-rendimentos-index', 'controller' => 'RendimentosController', 'action' => 'index');
         $routes[] = array('route' => '/cadastrar-rendimento', 'controller' => 'RendimentosController', 'action' => 'cadastrarRendimento');
