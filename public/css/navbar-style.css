@@ -148,3 +148,12 @@
     background-color: rgba(0, 0, 0, 0.03) !important;
     color: #0d6efd !important;
 }
+/* Estrela de favoritar (texto, não depende de fonte de ícones) */
+.sidebar-nav .btn-favoritar {
+    text-decoration: none;
+    line-height: 1;
+    font-size: 1.1rem;
+}
+.sidebar-nav .btn-favoritar:hover .estrela {
+    color: #ffc107 !important;
+}
