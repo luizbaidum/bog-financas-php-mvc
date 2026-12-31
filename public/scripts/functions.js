@@ -293,7 +293,7 @@ function atualizarMenuAberto() {
     let href_atual = pagina_atual.replace('/', '');
 
     try {
-        document.querySelectorAll('a.submenu-item').forEach(link => {
+        document.querySelectorAll('a.submenu-item:not(.fav-link)').forEach(link => {
             let link_path = link.getAttribute('href');
 
             if (link_path == href_atual) {
