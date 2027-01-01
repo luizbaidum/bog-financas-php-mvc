@@ -13,3 +13,4 @@ financeiro/vendor/MF/API/ProtectedInfos
 .claude/
 CLAUDE.md
 .env
+deploy/saida/
