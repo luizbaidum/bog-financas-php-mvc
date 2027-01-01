@@ -60,6 +60,18 @@ class Routes extends Bootstrap {
         $routes[] = array('route' => '/voz-palavras-salvar', 'controller' => 'VozController', 'action' => 'salvarPalavras');
         $routes[] = array('route' => '/voz-lembrar', 'controller' => 'VozController', 'action' => 'lembrar');
 
+        $routes[] = array('route' => '/fatura-cartao-index', 'controller' => 'FaturaCartaoController', 'action' => 'index');
+        $routes[] = array('route' => '/fatura-cartao-previa', 'controller' => 'FaturaCartaoController', 'action' => 'previa');
+        $routes[] = array('route' => '/fatura-cartao-salvar', 'controller' => 'FaturaCartaoController', 'action' => 'salvar');
+        $routes[] = array('route' => '/fatura-cartao-relatorio', 'controller' => 'FaturaCartaoController', 'action' => 'relatorio');
+        $routes[] = array('route' => '/fatura-cartao-consultar', 'controller' => 'FaturaCartaoController', 'action' => 'consultar');
+        $routes[] = array('route' => '/fatura-cartao-categoria', 'controller' => 'FaturaCartaoController', 'action' => 'atualizarCategoria');
+        $routes[] = array('route' => '/fatura-cartao-excluir', 'controller' => 'FaturaCartaoController', 'action' => 'excluir');
+
+        $routes[] = array('route' => '/cartoes', 'controller' => 'CartoesController', 'action' => 'cartoes');
+        $routes[] = array('route' => '/cad-cartoes', 'controller' => 'CartoesController', 'action' => 'cadastrarCartoes');
+        $routes[] = array('route' => '/edit-status-cartao', 'controller' => 'CartoesController', 'action' => 'editarStatus');
+
         $routes[] = array('route' => '/evolucao-rendimentos-index', 'controller' => 'RendimentosController', 'action' => 'index');
         $routes[] = array('route' => '/cadastrar-rendimento', 'controller' => 'RendimentosController', 'action' => 'cadastrarRendimento');
 
