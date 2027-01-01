@@ -327,10 +327,14 @@
                                         </td>
                                         <td class="pe-4 py-3">
                                             <?php
-                                                $percentual_rend = $val['saldoAnterior'] > 0 ? ($val['ultimoRendimentoAM'] / $val['saldoAnterior']) * 100 : 0;
+                                                // % sobre o saldo médio ponderado do período (considera aplicações/resgates), calculado no controller
+                                                $percentual_rend = $val['percentualRendAM'];
                                                 $percentual_rend_formatado = NumbersHelper::formatUStoBR($percentual_rend);
+                                                $dica_rend = $val['periodoRendimento'] !== ''
+                                                    ? 'Saldo médio no período ' . $val['periodoRendimento'] . ': R$ ' . NumbersHelper::formatUStoBR($val['saldoMedioPeriodo'])
+                                                    : 'Sem dois lançamentos de rendimento para medir o período';
                                             ?>
-                                            <span class="badge <?= $percentual_rend > 0 ? 'bg-success' : 'bg-danger'; ?> bg-opacity-10 <?= $percentual_rend > 0 ? 'text-success' : 'text-danger'; ?> px-3 py-2 rounded-pill">
+                                            <span title="<?= htmlspecialchars($dica_rend); ?>" class="badge <?= $percentual_rend > 0 ? 'bg-success' : 'bg-danger'; ?> bg-opacity-10 <?= $percentual_rend > 0 ? 'text-success' : 'text-danger'; ?> px-3 py-2 rounded-pill">
                                                 <?= $percentual_rend_formatado; ?>%
                                             </span>
                                         </td>

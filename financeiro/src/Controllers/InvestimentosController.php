@@ -16,7 +16,9 @@ use src\Models\Objetivos\ObjetivosDAO;
 use src\Models\Objetivos\ObjetivosEntity;
 use src\Models\Proprietarios\ProprietariosDAO;
 use src\Models\Proprietarios\ProprietariosEntity;
+use src\Models\Rendimentos\RendimentosDAO;
 use src\Services\AplicacaoService;
+use src\Services\TaxaRendimentoService;
 
 class InvestimentosController extends Controller {
 
@@ -52,11 +54,40 @@ class InvestimentosController extends Controller {
 
         $this->view->data['invests'] = $invests;
         $this->view->data['objs'] = $objs;
-        $this->view->data['arr_projecao'] = $invests;
+        $this->view->data['arr_projecao'] = $this->calcularPercentuaisProjecao($invests);
 
         $this->renderPage(
             conteudo: 'contas_investimentos_index'
         );
+    }
+
+    /**
+     * Acrescenta a cada conta o '%' de rendimento (`percentualRendAM`) calculado sobre o
+     * saldo médio ponderado do período, e não sobre o saldo anterior ao último rendimento.
+     */
+    private function calcularPercentuaisProjecao(array $contas): array
+    {
+        if (empty($contas)) {
+            return $contas;
+        }
+
+        $historicos = (new RendimentosDAO())->buscarHistoricoContas(array_column($contas, 'idContaInvest'));
+        $service = new TaxaRendimentoService();
+
+        foreach ($contas as &$conta) {
+            $calculo = $service->calcular(
+                (float) $conta['saldoInicial'],
+                $historicos[(int) $conta['idContaInvest']] ?? [],
+                (float) $conta['ultimoRendimentoAM']
+            );
+
+            $conta['percentualRendAM'] = $calculo['percentual'] ?? 0;
+            $conta['saldoMedioPeriodo'] = $calculo['saldoMedio'] ?? 0;
+            $conta['periodoRendimento'] = $calculo ? ($calculo['inicio'] . ' a ' . $calculo['fim']) : '';
+        }
+        unset($conta);
+
+        return $contas;
     }
 
     public function definirMovimentoDoInvestimento()
