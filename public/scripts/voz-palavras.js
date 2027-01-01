@@ -1,30 +1,26 @@
 /**
  * Tela "Palavras do Lançamento por Voz": envia as listas e mostra o que o servidor gravou.
  */
-(function () {
-    const form = document.getElementById('idFormPalavras');
-    const status = document.getElementById('idStatusPalavras');
-    const botao = document.getElementById('idBtnSalvarPalavras');
+const vozForm = document.getElementById('idFormPalavras');
+const vozStatus = document.getElementById('idStatusPalavras');
+const vozBotao = document.getElementById('idBtnSalvarPalavras');
 
-    if (!form) {
-        return;
-    }
+function vozMostrar(texto, ok) {
+    // textContent: mensagens (que podem citar nomes de categorias) nunca viram HTML.
+    vozStatus.textContent = texto;
+    vozStatus.className = 'ms-2 ' + (ok ? 'text-success' : 'text-danger');
+}
 
-    function mostrar(texto, ok) {
-        // textContent: mensagens (que podem citar nomes de categorias) nunca viram HTML.
-        status.textContent = texto;
-        status.className = 'ms-2 ' + (ok ? 'text-success' : 'text-danger');
-    }
-
-    form.addEventListener('submit', async (e) => {
+if (vozForm) {
+    vozForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        botao.disabled = true;
-        mostrar('Salvando...', true);
+        vozBotao.disabled = true;
+        vozMostrar('Salvando...', true);
 
         try {
-            const resposta = await fetch(form.dataset.action, {
+            const resposta = await fetch(vozForm.dataset.action, {
                 method: 'POST',
-                body: new FormData(form),
+                body: new FormData(vozForm),
                 headers: cabecalhosAjax()
             });
 
@@ -38,7 +34,7 @@
                 // Mostra exatamente o que foi gravado (já sem acento, sem repetição).
                 for (const tipo of ['cat', 'conta']) {
                     for (const [id, lista] of Object.entries(json.palavras[tipo] || {})) {
-                        const campo = form.elements[`${tipo}[${id}]`];
+                        const campo = vozForm.elements[`${tipo}[${id}]`];
                         if (campo) {
                             campo.value = lista;
                         }
@@ -46,11 +42,11 @@
                 }
             }
 
-            mostrar(json.mensagem || (json.result ? 'Salvo.' : 'Não foi possível salvar.'), !!json.result);
+            vozMostrar(json.mensagem || (json.result ? 'Salvo.' : 'Não foi possível salvar.'), !!json.result);
         } catch (erro) {
-            mostrar('Falha de conexão. Tente novamente.', false);
+            vozMostrar('Falha de conexão. Tente novamente.', false);
         } finally {
-            botao.disabled = false;
+            vozBotao.disabled = false;
         }
     });
-})();
+}
