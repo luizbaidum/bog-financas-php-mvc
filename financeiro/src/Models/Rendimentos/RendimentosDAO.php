@@ -94,6 +94,38 @@ class RendimentosDAO extends Model {
         return $result;
     }
 
+    /**
+     * Todas as linhas de `rendimentos` (lucro, prejuízo, aplicação e resgate) das contas,
+     * agrupadas por idContaInvest. Base para reconstruir o saldo dia a dia.
+     *
+     * @param int[] $ids_contas
+     * @return array<int, array<int, array>>
+     */
+    public function buscarHistoricoContas(array $ids_contas): array
+    {
+        $ids_contas = array_values(array_unique(array_map('intval', $ids_contas)));
+
+        if (empty($ids_contas)) {
+            return [];
+        }
+
+        $marcadores = implode(',', array_fill(0, count($ids_contas), '?'));
+
+        $sql = "SELECT rendimentos.idRendimento, rendimentos.idContaInvest, rendimentos.valorRendimento, rendimentos.tipo, rendimentos.dataRendimento
+                FROM rendimentos
+                WHERE rendimentos.idContaInvest IN ($marcadores)
+                ORDER BY rendimentos.dataRendimento ASC, rendimentos.idRendimento ASC";
+
+        $result = $this->sql_actions->executarQuery(query: $sql, arr_values: $ids_contas);
+
+        $ret = [];
+        foreach ($result as $linha) {
+            $ret[(int) $linha['idContaInvest']][] = $linha;
+        }
+
+        return $ret;
+    }
+
     public function buscarProjecao($ano)
     {
         $sql = "SELECT
